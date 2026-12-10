@@ -219,6 +219,10 @@ test("allows a legitimate processor-origin post without a page warning", async (
       ),
     )
     .toBe("https://js.stripe.com");
-  expect(await page.evaluate(() => window.__cardGuardScores)).toEqual([]);
+  const updates = await page.evaluate(() => window.__cardGuardScores);
+  expect(updates.every((update) => update.level === "ok")).toBe(true);
+  expect(
+    updates.some((update) => update.reasons.includes("typed-card-egress")),
+  ).toBe(false);
   await page.close();
 });

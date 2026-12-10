@@ -1,6 +1,7 @@
 import {
   isCardFieldMetadata,
   isKnownProcessorOrigin,
+  getPageReputationSignals,
   registrableDomain,
   scoreSignals,
   type Signal,
@@ -23,6 +24,7 @@ export interface CardFieldRecord {
 export interface CardFieldSnapshot {
   fields: CardFieldRecord[];
   signals: Signal[];
+  hasCardField: boolean;
   assessment: SignalScore;
 }
 
@@ -58,7 +60,7 @@ function collectRoots(
   return roots;
 }
 
-function isCardField(input: HTMLInputElement): boolean {
+export function isCardField(input: HTMLInputElement): boolean {
   const metadata = {
     autocomplete: input.getAttribute("autocomplete") ?? "",
     name: input.getAttribute("name") ?? "",
@@ -178,6 +180,57 @@ function getFormSignals(input: HTMLInputElement): Signal[] {
   return signals;
 }
 
+function getPageSignals(): Signal[] {
+  const supportLinkPattern =
+    /contact|support|refund|return|terms|privacy|help|contacto|devoluci[oó]n|condiciones|confidentialit[eé]|retour|kontakt|r[uü]ckerstattung|bedingungen|תנאים|החזר|צור קשר/i;
+  const urgencyPattern =
+    /act now|limited time|expires? soon|last chance|urgent|immediately|hurry|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d+\s*(?:minutes?|hours?|days?)\s*(?:left|remaining)\b|oferta por tiempo|última oportunidad|offre limitée|jetzt handeln|sofort|מוגבל|דחוף/i;
+  const anchors = Array.from(document.querySelectorAll("a"));
+  const hasSupportLinks = anchors.some((anchor) =>
+    supportLinkPattern.test(
+      `${anchor.textContent ?? ""} ${anchor.getAttribute("aria-label") ?? ""} ${anchor.getAttribute("href") ?? ""}`,
+    ),
+  );
+  const textParts: string[] = [];
+  let textLength = 0;
+  const body = document.body;
+  if (body) {
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && textLength < 8_000) {
+      const parent = node.parentElement;
+      if (
+        parent &&
+        !parent.closest(
+          "input, textarea, select, option, script, style, [contenteditable]",
+        )
+      ) {
+        const text = (node.textContent ?? "").slice(0, 8_000 - textLength);
+        textParts.push(text);
+        textLength += text.length;
+      }
+      node = walker.nextNode();
+    }
+  }
+  const logoAlts = Array.from(document.querySelectorAll("img[alt]"))
+    .slice(0, 32)
+    .map((image) => image.getAttribute("alt")?.slice(0, 120) ?? "");
+
+  return getPageReputationSignals(
+    registrableDomain(location.hostname) ?? location.hostname,
+    {
+      title: document.title.slice(0, 200),
+      logoAlts,
+      hasSupportLinks,
+      hasUrgencyText: urgencyPattern.test(textParts.join(" ")),
+    },
+  );
+}
+
+export function getPageReputationSignalsForCurrentDocument(): Signal[] {
+  return getPageSignals();
+}
+
 function analyzeField(
   input: HTMLInputElement,
   topLevel: boolean,
@@ -231,11 +284,16 @@ function scanDocument(): CardFieldSnapshot {
     .filter(isCardField)
     .map((input) => analyzeField(input, topLevel, hasProcessorIframe));
   const signals = [...new Set(fields.flatMap((field) => field.signals))];
+  if (fields.length > 0 && topLevel) {
+    signals.push(...getPageSignals());
+  }
+  const uniqueSignals = [...new Set(signals)];
 
   return {
     fields,
-    signals,
-    assessment: scoreSignals(signals),
+    signals: uniqueSignals,
+    hasCardField: fields.length > 0,
+    assessment: scoreSignals(uniqueSignals),
   };
 }
 

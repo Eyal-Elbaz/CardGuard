@@ -44,6 +44,14 @@ bun run test:e2e
 ## Privacy
 
 CardGuard does not persist, log, or transmit card numbers or user-typed values.
-Card digits must remain in memory in the page context. External lookups, if
-introduced, may receive domains only. The project does not use analytics or
-telemetry.
+Card digits remain in memory in the page context. Optional RDAP checks are off
+by default and send only a registrable domain. Optional Google Web Risk checks
+are off by default and send only a short SHA-256 hash prefix plus the
+user-supplied API key. The project does not use analytics or telemetry.
+
+The weekly blocklist workflow refreshes OpenPhish data automatically. To also
+refresh URLhaus, add an `URLHAUS_AUTH_KEY` repository Actions secret; URLhaus
+requires an account key for feed downloads. Until that secret is configured
+and the workflow runs, the checked-in URLhaus list is empty. The extension
+checks bundled registrable domains locally and does not send the current site
+to either list provider.

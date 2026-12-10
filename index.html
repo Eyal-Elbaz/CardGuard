@@ -4,11 +4,74 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CardGuard</title>
+    <style>
+      body {
+        color: #17212b;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        margin: 0;
+        min-width: 310px;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 19px;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 16px 0 6px;
+      }
+      #domain {
+        color: #485762;
+        overflow-wrap: anywhere;
+      }
+      #score {
+        font-size: 24px;
+        font-weight: 700;
+      }
+      #level {
+        font-weight: 700;
+      }
+      #signals {
+        margin: 6px 0;
+        padding-left: 20px;
+      }
+      button,
+      a {
+        font: inherit;
+      }
+      button {
+        margin: 4px 4px 4px 0;
+        padding: 6px 9px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      #status {
+        min-height: 1.4em;
+      }
+    </style>
   </head>
   <body>
     <main>
       <h1>CardGuard</h1>
-      <p>Form detection is under development.</p>
+      <div id="domain">Checking current site…</div>
+      <div id="score" aria-live="polite">—</div>
+      <div id="level"></div>
+      <h2>Signals</h2>
+      <ul id="signals">
+        <li>No card fields detected.</li>
+      </ul>
+      <div class="actions">
+        <button id="trust" type="button" disabled>Trust this site</button>
+        <button id="report" type="button" disabled>
+          Report false positive
+        </button>
+      </div>
+      <p id="status" role="status"></p>
+      <a id="options" href="options.html">Settings</a>
     </main>
     <script type="module" src="/src/ui/popup.ts"></script>
   </body>

@@ -1,0 +1,229 @@
+import { Buffer } from "node:buffer";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SETTINGS, getPageReputationSignals } from "../src/core";
+import {
+  collectReputationSignals,
+  DOMAIN_AGE_CACHE_TTL_MS,
+  querySafeBrowsingHashPrefix,
+  type DomainAgeCache,
+} from "../src/background/reputation";
+
+function rdapResponse(registrationDate: string): Response {
+  return new Response(
+    JSON.stringify({
+      events: [{ eventAction: "registration", eventDate: registrationDate }],
+    }),
+    { status: 200 },
+  );
+}
+
+function settings(
+  overrides: Partial<typeof DEFAULT_SETTINGS>,
+): typeof DEFAULT_SETTINGS {
+  return { ...DEFAULT_SETTINGS, ...overrides };
+}
+
+describe("reputation lookups", () => {
+  it("keeps all external lookups opt-in by default", async () => {
+    const fetcher = vi.fn();
+    const result = await collectReputationSignals(
+      "privacy-test.example",
+      DEFAULT_SETTINGS,
+      { fetcher: fetcher as typeof fetch },
+    );
+
+    expect(result.signals).toEqual([]);
+    expect(result.unavailable).toEqual([]);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("uses only the registrable domain for RDAP and marks domains under 30 days", async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      expect(String(input)).toBe("https://rdap.org/domain/example.com");
+      return rdapResponse("2026-12-01T00:00:00Z");
+    });
+
+    const result = await collectReputationSignals(
+      "example.com",
+      settings({ rdapEnabled: true }),
+      {
+        fetcher: fetcher as typeof fetch,
+        now: () => Date.parse("2026-12-10T00:00:00Z"),
+        ageCache: new MapAgeCache(),
+      },
+    );
+
+    expect(result.signals).toContain("domain-age-under-30-days");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("caches registration dates per domain for 24 hours", async () => {
+    let now = Date.parse("2026-12-10T00:00:00Z");
+    const cache = new MapAgeCache();
+    const fetcher = vi.fn(async () => rdapResponse("2026-11-11T00:00:00Z"));
+    const dependencies = {
+      fetcher: fetcher as typeof fetch,
+      now: () => now,
+      ageCache: cache,
+    };
+
+    const first = await collectReputationSignals(
+      "cache-test.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    now += DOMAIN_AGE_CACHE_TTL_MS - 1;
+    const second = await collectReputationSignals(
+      "cache-test.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    expect(first.signals).toContain("domain-age-under-30-days");
+    expect(second.signals).toContain("domain-age-under-30-days");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    now += 2;
+    const refreshed = await collectReputationSignals(
+      "cache-test.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    expect(refreshed.signals).toContain("domain-age-under-90-days");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("marks domains 30–89 days old as weak and leaves older domains unflagged", async () => {
+    const weak = await collectReputationSignals(
+      "weak-age.example",
+      settings({ rdapEnabled: true }),
+      {
+        fetcher: vi.fn(async () =>
+          rdapResponse("2026-10-12T00:00:00Z"),
+        ) as typeof fetch,
+        now: () => Date.parse("2026-12-10T00:00:00Z"),
+        ageCache: new MapAgeCache(),
+      },
+    );
+    const old = await collectReputationSignals(
+      "old-age.example",
+      settings({ rdapEnabled: true }),
+      {
+        fetcher: vi.fn(async () =>
+          rdapResponse("2026-08-01T00:00:00Z"),
+        ) as typeof fetch,
+        now: () => Date.parse("2026-12-10T00:00:00Z"),
+        ageCache: new MapAgeCache(),
+      },
+    );
+
+    expect(weak.signals).toContain("domain-age-under-90-days");
+    expect(weak.signals).not.toContain("domain-age-under-30-days");
+    expect(old.signals).toEqual([]);
+  });
+
+  it("sends a Google hash prefix instead of a domain or URL", async () => {
+    const fullHash = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const requestUrl = new URL(String(input));
+      expect(requestUrl.pathname).toBe("/v1/hashes:search");
+      expect(requestUrl.toString()).not.toContain("example.net");
+      expect(requestUrl.searchParams.get("hashPrefix")).toBe(
+        Buffer.from(fullHash.slice(0, 4)).toString("base64url"),
+      );
+      expect(requestUrl.searchParams.get("key")).toBe("test-key");
+      return new Response(
+        JSON.stringify({
+          threats: [{ hash: Buffer.from(fullHash).toString("base64") }],
+        }),
+        { status: 200 },
+      );
+    });
+
+    await expect(
+      querySafeBrowsingHashPrefix("example.net", "test-key", {
+        fetcher: fetcher as typeof fetch,
+        digest: async () => fullHash,
+      }),
+    ).resolves.toBe(true);
+  });
+
+  it("checks bundled blocklists locally and skips all checks for trusted domains", async () => {
+    const fetcher = vi.fn();
+    const blocked = await collectReputationSignals(
+      "bad.example",
+      settings({ rdapEnabled: true }),
+      {
+        fetcher: fetcher as typeof fetch,
+        blocklists: {
+          updatedAt: null,
+          openphish: ["bad.example"],
+          urlhaus: [],
+        },
+      },
+    );
+    const trustedFetcher = vi.fn();
+    const trusted = await collectReputationSignals(
+      "bad.example",
+      settings({
+        rdapEnabled: true,
+        allowlist: ["bad.example"],
+      }),
+      { fetcher: trustedFetcher as typeof fetch },
+    );
+
+    expect(blocked.signals).toContain("blocklisted-domain");
+    expect(trusted.signals).toEqual([]);
+    expect(trustedFetcher).not.toHaveBeenCalled();
+  });
+});
+
+describe("local page reputation", () => {
+  it("detects IDN homoglyphs, edit-distance lookalikes, and brand mismatches", () => {
+    const context = {
+      title: "PayPal account",
+      logoAlts: ["PayPal logo"],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    };
+    const idnDomain = new URL("https://рaypal.com").hostname;
+
+    expect(getPageReputationSignals(idnDomain, context)).toContain(
+      "lookalike-domain",
+    );
+    expect(getPageReputationSignals("paypa1.com", context)).toContain(
+      "lookalike-domain",
+    );
+    expect(getPageReputationSignals("merchant.example", context)).toContain(
+      "brand-domain-mismatch",
+    );
+  });
+
+  it("keeps missing support links and urgency text as low-weight local signals", () => {
+    expect(
+      getPageReputationSignals("merchant.example", {
+        title: "Online shop",
+        logoAlts: [],
+        hasSupportLinks: false,
+        hasUrgencyText: true,
+      }),
+    ).toEqual(["missing-support-links", "urgency-text"]);
+  });
+});
+
+class MapAgeCache implements DomainAgeCache {
+  private readonly values = new Map<
+    string,
+    { checkedAt: number; registrationDate: string | null }
+  >();
+
+  async get(domain: string) {
+    return this.values.get(domain);
+  }
+
+  async set(
+    domain: string,
+    value: { checkedAt: number; registrationDate: string | null },
+  ) {
+    this.values.set(domain, value);
+  }
+}

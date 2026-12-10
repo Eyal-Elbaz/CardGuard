@@ -7,6 +7,7 @@ const entries = [
   ["background", "src/background/index.ts"],
   ["main-world", "src/main-world/index.ts"],
   ["popup", "index.html"],
+  ["options", "options.html"],
 ];
 
 for (const browser of ["chrome", "firefox"]) {

@@ -1,4 +1,9 @@
-import { scoreSignals, type Signal, type SignalScore } from "../core";
+import {
+  scoreSignalsWithThresholds,
+  thresholdsForSensitivity,
+  type Signal,
+  type SignalScore,
+} from "../core";
 
 export interface MergedSignals {
   signals: Signal[];
@@ -8,7 +13,14 @@ export interface MergedSignals {
 export function mergeSignals(
   existing: readonly Signal[],
   incoming: readonly Signal[],
+  sensitivity = 50,
 ): MergedSignals {
   const signals = [...new Set([...existing, ...incoming])];
-  return { signals, score: scoreSignals(signals) };
+  return {
+    signals,
+    score: scoreSignalsWithThresholds(
+      signals,
+      thresholdsForSensitivity(sensitivity),
+    ),
+  };
 }

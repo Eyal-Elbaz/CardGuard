@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { scoreSignals } from "../src/core/scoring";
+import {
+  scoreSignals,
+  scoreSignalsWithThresholds,
+  thresholdsForSensitivity,
+} from "../src/core/scoring";
 
 describe("scoreSignals", () => {
   it("returns ok when there are no signals", () => {
@@ -24,5 +28,16 @@ describe("scoreSignals", () => {
       score: 7,
       reasons: ["insecure-form-action", "cross-origin-form-action"],
     });
+  });
+
+  it("maps sensitivity to warning and danger thresholds", () => {
+    expect(thresholdsForSensitivity(0)).toEqual({ warn: 6, danger: 12 });
+    expect(thresholdsForSensitivity(100)).toEqual({ warn: 1, danger: 5 });
+    expect(
+      scoreSignalsWithThresholds(
+        ["typed-card-egress"],
+        thresholdsForSensitivity(100),
+      ).level,
+    ).toBe("danger");
   });
 });

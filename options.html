@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CardGuard settings</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        background: #f5f7f9;
+        color: #17212b;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        max-width: 760px;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #d5dce1;
+        border-radius: 8px;
+        margin: 14px 0;
+        padding: 16px;
+      }
+      label {
+        display: block;
+        margin: 8px 0;
+      }
+      input[type="text"],
+      input[type="password"] {
+        max-width: 100%;
+        padding: 7px;
+        width: 360px;
+      }
+      button {
+        font: inherit;
+        padding: 6px 10px;
+      }
+      ul {
+        padding-left: 22px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      .domain-entry {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+      }
+      .domain-entry button {
+        margin-left: auto;
+      }
+      #sensitivity {
+        width: min(420px, 100%);
+      }
+      #save-status {
+        min-height: 1.5em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CardGuard settings</h1>
+      <p>
+        CardGuard warns about risk signals and never blocks pages or payments.
+      </p>
+      <section>
+        <h2>External lookups</h2>
+        <label
+          ><input id="rdap" type="checkbox" /> Check domain registration age
+          using RDAP (sends only the registrable domain; off by default)</label
+        >
+        <label
+          ><input id="safe-browsing" type="checkbox" /> Check Google Web Risk
+          hash prefixes (sends only a short hash prefix; off by default)</label
+        >
+        <label for="api-key">Google API key</label>
+        <input id="api-key" type="password" autocomplete="off" />
+        <p>
+          Stored locally by this extension and sent only to Google when
+          hash-prefix checks are enabled. No lookup runs until a key is
+          provided.
+        </p>
+      </section>
+      <section>
+        <h2>Local checks</h2>
+        <label
+          ><input id="lookalike" type="checkbox" /> Detect brand lookalikes and
+          page/domain mismatches</label
+        >
+        <label
+          ><input id="blocklists" type="checkbox" /> Check bundled OpenPhish and
+          URLhaus domain lists</label
+        >
+        <label
+          ><input id="heuristics" type="checkbox" /> Use weak page heuristics
+          (missing support links, urgency wording)</label
+        >
+      </section>
+      <section>
+        <h2>Domain lists</h2>
+        <form id="allowlist-form">
+          <label for="allowlist-entry">Trusted registrable domain</label>
+          <input id="allowlist-entry" type="text" placeholder="example.com" />
+          <button type="submit">Add trusted domain</button>
+        </form>
+        <ul id="allowlist"></ul>
+        <form id="denylist-form">
+          <label for="denylist-entry">Denied registrable domain</label>
+          <input id="denylist-entry" type="text" placeholder="example.com" />
+          <button type="submit">Add denied domain</button>
+        </form>
+        <ul id="denylist"></ul>
+        <p id="list-status" role="status"></p>
+      </section>
+      <section>
+        <h2>Warning sensitivity</h2>
+        <label for="sensitivity"
+          >Sensitivity: <output id="sensitivity-value"></output
+        ></label>
+        <input id="sensitivity" type="range" min="0" max="100" step="1" />
+        <p id="thresholds"></p>
+      </section>
+      <button id="save" type="button">Save settings</button>
+      <p id="save-status" role="status"></p>
+    </main>
+    <script type="module" src="/src/ui/options.ts"></script>
+  </body>
+</html>

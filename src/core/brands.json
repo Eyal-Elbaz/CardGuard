@@ -1,0 +1,13 @@
+[
+  { "name": "Amazon", "domains": ["amazon.com", "amazon.co.uk"] },
+  { "name": "Apple", "domains": ["apple.com"] },
+  { "name": "eBay", "domains": ["ebay.com"] },
+  { "name": "Google", "domains": ["google.com", "google.co.uk"] },
+  { "name": "Mastercard", "domains": ["mastercard.com"] },
+  { "name": "Microsoft", "domains": ["microsoft.com"] },
+  { "name": "Netflix", "domains": ["netflix.com"] },
+  { "name": "PayPal", "domains": ["paypal.com"] },
+  { "name": "Shopify", "domains": ["shopify.com"] },
+  { "name": "Stripe", "domains": ["stripe.com"] },
+  { "name": "Visa", "domains": ["visa.com"] }
+]

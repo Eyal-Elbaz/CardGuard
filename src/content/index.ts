@@ -1,5 +1,14 @@
-import { observeCardFields } from "./detection";
+import {
+  isCardField,
+  observeCardFields,
+  getPageReputationSignalsForCurrentDocument,
+  type CardFieldSnapshot,
+} from "./detection";
 import { isKnownProcessorOrigin, type Signal, type SignalScore } from "../core";
+import {
+  createInlineBadge,
+  type InlineBadgeController,
+} from "../ui/inline-badge";
 
 interface HookReport {
   destinationOrigin: string;
@@ -22,6 +31,15 @@ const signals = new Set<string>([
   "overlaid-card-field",
   "cross-origin-card-payload",
   "typed-card-egress",
+  "domain-age-under-30-days",
+  "domain-age-under-90-days",
+  "lookalike-domain",
+  "brand-domain-mismatch",
+  "blocklisted-domain",
+  "safe-browsing-match",
+  "denylisted-domain",
+  "missing-support-links",
+  "urgency-text",
 ]);
 
 function isHookChannel(value: unknown): value is HookReport["channel"] {
@@ -103,13 +121,20 @@ function validateHookReport(value: unknown): HookReport | null {
   };
 }
 
-function sendSignals(signalList: readonly Signal[]): void {
-  if (signalList.length === 0) {
+function sendSignals(
+  signalList: readonly Signal[],
+  hasCardField = false,
+): void {
+  if (signalList.length === 0 && !hasCardField) {
     return;
   }
   try {
     chrome.runtime.sendMessage(
-      { type: "CARDGUARD_SIGNALS", signals: [...new Set(signalList)] },
+      {
+        type: "CARDGUARD_SIGNALS",
+        signals: [...new Set(signalList)],
+        hasCardField,
+      },
       () => {
         if (chrome.runtime.lastError) {
           document.dispatchEvent(new CustomEvent("cardguard:background-error"));
@@ -147,6 +172,15 @@ function handleHookReport(event: Event): void {
   }
 }
 
+let latestAssessment: SignalScore = {
+  score: 0,
+  level: "ok",
+  reasons: [],
+};
+let workerAssessment: SignalScore | null = null;
+let inlineBadge: InlineBadgeController | null = null;
+let latestSnapshot: CardFieldSnapshot | null = null;
+
 document.addEventListener("cardguard-hook-ready", (event) => {
   const eventName = (event as CustomEvent<unknown>).detail;
   if (
@@ -158,15 +192,51 @@ document.addEventListener("cardguard-hook-ready", (event) => {
 });
 
 observeCardFields((snapshot) => {
+  latestSnapshot = snapshot;
+  latestAssessment = workerAssessment ?? snapshot.assessment;
+  inlineBadge?.update(latestAssessment);
   document.dispatchEvent(
     new CustomEvent("cardguard:scan", {
       detail: snapshot,
     }),
   );
-  sendSignals(snapshot.signals);
+  sendSignals(snapshot.signals, snapshot.hasCardField);
+});
+
+document.addEventListener("focusin", (event) => {
+  const target = event.target;
+  if (target instanceof HTMLInputElement && isCardField(target)) {
+    inlineBadge ??= createInlineBadge(latestAssessment);
+    inlineBadge.update(latestAssessment);
+    inlineBadge.showNear(target);
+    return;
+  }
+  if (!inlineBadge?.containsEvent(event)) {
+    inlineBadge?.hide();
+  }
 });
 
 chrome.runtime.onMessage.addListener((message) => {
+  if (
+    isRecord(message) &&
+    message.type === "CARDGUARD_REPUTATION_CONTEXT" &&
+    latestSnapshot
+  ) {
+    sendSignals(
+      [
+        ...latestSnapshot.signals,
+        ...getPageReputationSignalsForCurrentDocument(),
+      ],
+      true,
+    );
+    return;
+  }
+  if (isRecord(message) && message.type === "CARDGUARD_RECHECK") {
+    if (latestSnapshot) {
+      sendSignals(latestSnapshot.signals, latestSnapshot.hasCardField);
+    }
+    return;
+  }
   if (
     isRecord(message) &&
     message.type === "CARDGUARD_SCORE_UPDATE" &&
@@ -182,13 +252,16 @@ chrome.runtime.onMessage.addListener((message) => {
       Array.isArray(reasons) &&
       reasons.every(isSignal)
     ) {
+      workerAssessment = {
+        score: score.score,
+        level,
+        reasons: reasons.filter(isSignal),
+      };
+      latestAssessment = workerAssessment;
+      inlineBadge?.update(latestAssessment);
       document.dispatchEvent(
         new CustomEvent("cardguard:score-update", {
-          detail: {
-            score: score.score,
-            level,
-            reasons: reasons.filter(isSignal),
-          } satisfies SignalScore,
+          detail: latestAssessment satisfies SignalScore,
         }),
       );
     }
