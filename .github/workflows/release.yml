@@ -1,0 +1,30 @@
+name: Build release packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Package browser extensions
+        run: |
+          cd dist
+          zip -qr ../cardguard-chrome.zip chrome
+          zip -qr ../cardguard-firefox.zip firefox
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            cardguard-chrome.zip
+            cardguard-firefox.zip

@@ -26,6 +26,7 @@ export interface CardFieldSnapshot {
   signals: Signal[];
   hasCardField: boolean;
   assessment: SignalScore;
+  scanDurationMs?: number;
 }
 
 const observedAttributes = [
@@ -46,6 +47,8 @@ const observedAttributes = [
   "src",
   "action",
 ];
+const cardFieldHint =
+  /card|cc|cvv|cvc|csc|security|expir|valid|כרטיס|אשראי|תוקף|אבטחה|tarjeta|cr[eé]dito|d[eé]bito|vencimiento|caducidad|seguridad|carte|bancaire|cr[eé]dit|d[eé]bit|cryptogramme|expiration|[eé]ch[eé]ance|karte|kredit|debit|sicherheitscode|pr[uü]f|ablaufdatum|g[uü]ltig/i;
 
 function collectRoots(
   root: SearchRoot,
@@ -60,18 +63,41 @@ function collectRoots(
   return roots;
 }
 
-export function isCardField(input: HTMLInputElement): boolean {
+export function isCardField(
+  input: HTMLInputElement,
+  hasLabelElements = true,
+): boolean {
+  const autocomplete = input.getAttribute("autocomplete") ?? "";
+  const name = input.getAttribute("name") ?? "";
+  const id = input.getAttribute("id") ?? "";
+  const placeholder = input.getAttribute("placeholder") ?? "";
+  const ariaLabel = input.getAttribute("aria-label") ?? "";
+  const inputMode = input.getAttribute("inputmode") ?? "";
+  const maxLength = input.getAttribute("maxlength") ?? "";
+  const attributeText = `${name} ${id} ${placeholder} ${ariaLabel}`;
+  const length = Number.parseInt(maxLength, 10);
+  const likelyByAttributes =
+    autocomplete.length > 0 ||
+    cardFieldHint.test(attributeText) ||
+    (length >= 13 && length <= 19) ||
+    (["numeric", "decimal", "tel"].includes(inputMode.toLowerCase()) &&
+      (length === 3 || length === 4));
+  const labels = hasLabelElements ? input.labels : null;
+  if (!likelyByAttributes && (labels?.length ?? 0) === 0) {
+    return false;
+  }
+
   const metadata = {
-    autocomplete: input.getAttribute("autocomplete") ?? "",
-    name: input.getAttribute("name") ?? "",
-    id: input.getAttribute("id") ?? "",
-    placeholder: input.getAttribute("placeholder") ?? "",
-    ariaLabel: input.getAttribute("aria-label") ?? "",
-    labels: Array.from(input.labels ?? []).map(
-      (label) => label.textContent ?? "",
-    ),
-    inputMode: input.getAttribute("inputmode") ?? "",
-    maxLength: input.getAttribute("maxlength") ?? "",
+    autocomplete,
+    name,
+    id,
+    placeholder,
+    ariaLabel,
+    inputMode,
+    maxLength,
+    labels: labels
+      ? Array.from(labels, (label) => label.textContent ?? "")
+      : [],
   };
   return isCardFieldMetadata(metadata);
 }
@@ -268,8 +294,7 @@ function analyzeField(
   };
 }
 
-function scanDocument(): CardFieldSnapshot {
-  const roots = collectRoots(document);
+function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   const topLevel = window === window.top;
   const hasProcessorIframe =
     topLevel &&
@@ -279,10 +304,16 @@ function scanDocument(): CardFieldSnapshot {
         const origin = getIframeOrigin(iframe);
         return origin !== null && isKnownProcessorOrigin(origin);
       });
-  const fields = roots
-    .flatMap((root) => Array.from(root.querySelectorAll("input")))
-    .filter(isCardField)
-    .map((input) => analyzeField(input, topLevel, hasProcessorIframe));
+  const inputs = roots.flatMap((root) =>
+    Array.from(root.querySelectorAll("input")),
+  );
+  const hasLabelElements = roots.some((root) => root.querySelector("label"));
+  const matchingInputs = inputs.filter((input) =>
+    isCardField(input, hasLabelElements),
+  );
+  const fields = matchingInputs.map((input) =>
+    analyzeField(input, topLevel, hasProcessorIframe),
+  );
   const signals = [...new Set(fields.flatMap((field) => field.signals))];
   if (fields.length > 0 && topLevel) {
     signals.push(...getPageSignals());
@@ -311,6 +342,7 @@ export function observeCardFields(
       return;
     }
 
+    const scanStartedAt = performance.now();
     const roots = collectRoots(document);
     for (const root of roots) {
       if (observedRoots.has(root)) {
@@ -329,7 +361,10 @@ export function observeCardFields(
       observedRoots.add(root);
     }
 
-    onSnapshot(scanDocument());
+    onSnapshot({
+      ...scanDocument(roots),
+      scanDurationMs: performance.now() - scanStartedAt,
+    });
   };
 
   function scheduleScan(): void {

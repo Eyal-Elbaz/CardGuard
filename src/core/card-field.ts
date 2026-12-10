@@ -21,6 +21,10 @@ export function isCardFieldMetadata(field: CardFieldMetadata): boolean {
   const autocomplete = field.autocomplete
     .split(/\s+/)
     .some((token) => cardAutocomplete.test(token));
+  if (autocomplete) {
+    return true;
+  }
+
   const textMatch = [
     field.name,
     field.id,
@@ -28,6 +32,10 @@ export function isCardFieldMetadata(field: CardFieldMetadata): boolean {
     field.ariaLabel,
     ...field.labels,
   ].some((value) => cardFieldTerms.test(normalizeText(value)));
+  if (textMatch) {
+    return true;
+  }
+
   const maxLength = Number.parseInt(field.maxLength, 10);
   const numberLength = maxLength >= 13 && maxLength <= 19;
   const inputMode = field.inputMode.toLowerCase();
@@ -35,5 +43,5 @@ export function isCardFieldMetadata(field: CardFieldMetadata): boolean {
     ["numeric", "decimal", "tel"].includes(inputMode) &&
     (maxLength === 3 || maxLength === 4);
 
-  return autocomplete || textMatch || numberLength || securityCodeLength;
+  return numberLength || securityCodeLength;
 }

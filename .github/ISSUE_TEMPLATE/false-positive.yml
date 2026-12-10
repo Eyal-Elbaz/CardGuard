@@ -1,0 +1,37 @@
+name: False positive
+description: Report a CardGuard warning that appears incorrect
+title: "[False positive]: "
+labels:
+  - false-positive
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share only the site domain and signal names. Do not include card data,
+        form values, screenshots containing personal information, or full URLs.
+  - type: input
+    id: domain
+    attributes:
+      label: Registrable domain
+      description: For example, example.com. Do not include a path or query.
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: signals
+    attributes:
+      label: Signal names and expected behavior
+      description: List the signal names shown by CardGuard and why the warning seems incorrect.
+      placeholder: top-level-card-field; this page uses a custom processor integration.
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Firefox
+        - Other
+    validations:
+      required: true
