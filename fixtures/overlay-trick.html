@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overlay and shadow fixture</title>
+    <style>
+      body {
+        margin: 0;
+      }
+
+      #covered {
+        position: fixed;
+        z-index: 1;
+        top: 20px;
+        left: 20px;
+        width: 220px;
+        height: 40px;
+      }
+
+      #cover {
+        position: fixed;
+        z-index: 2;
+        top: 20px;
+        left: 20px;
+        width: 220px;
+        height: 40px;
+        background: white;
+      }
+
+      #offscreen {
+        position: fixed;
+        left: -10000px;
+        top: 80px;
+        width: 220px;
+        height: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <form>
+      <input id="covered" autocomplete="cc-csc" />
+      <div id="cover"></div>
+      <input id="hidden" type="hidden" autocomplete="cc-number" />
+      <input id="offscreen" autocomplete="cc-number" />
+    </form>
+    <div id="late-field-host"></div>
+    <script>
+      const root = document
+        .querySelector("#late-field-host")
+        .attachShadow({ mode: "open" });
+
+      setTimeout(() => {
+        const label = document.createElement("label");
+        label.textContent = "Cryptogramme";
+        const field = document.createElement("input");
+        field.inputMode = "numeric";
+        field.maxLength = 3;
+        root.append(label, field);
+      }, 250);
+    </script>
+  </body>
+</html>

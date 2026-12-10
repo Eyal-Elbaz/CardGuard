@@ -1,8 +1,10 @@
 export type Signal =
+  | "top-level-card-field"
+  | "untrusted-iframe-origin"
   | "cross-origin-form-action"
   | "insecure-form-action"
   | "hidden-card-field"
-  | "unexpected-script-origin";
+  | "overlaid-card-field";
 
 export type SignalLevel = "ok" | "warn" | "danger";
 
@@ -14,10 +16,12 @@ export interface SignalScore {
 
 export const SIGNAL_SCORE_CONFIG = {
   weights: {
+    "top-level-card-field": 3,
+    "untrusted-iframe-origin": 4,
     "cross-origin-form-action": 3,
     "insecure-form-action": 4,
-    "hidden-card-field": 2,
-    "unexpected-script-origin": 2,
+    "hidden-card-field": 4,
+    "overlaid-card-field": 3,
   },
   thresholds: {
     warn: 2,

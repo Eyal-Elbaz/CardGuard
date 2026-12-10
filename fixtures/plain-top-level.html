@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plain payment form fixture</title>
+  </head>
+  <body>
+    <form action="http://pay.other.test/collect" method="post">
+      <label for="field-one">Card number</label>
+      <input id="field-one" name="first" />
+
+      <label for="field-two">מספר כרטיס אשראי</label>
+      <input id="field-two" name="second" />
+
+      <label for="field-three">Número de tarjeta</label>
+      <input id="field-three" name="third" />
+
+      <label for="field-four">Numéro de carte bancaire</label>
+      <input id="field-four" name="fourth" />
+
+      <label for="field-five">Kreditkartennummer</label>
+      <input id="field-five" name="fifth" />
+
+      <input name="sixth" inputmode="numeric" maxlength="16" />
+      <input name="seventh" autocomplete="cc-exp-year" />
+    </form>
+  </body>
+</html>

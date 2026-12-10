@@ -24,6 +24,13 @@ bun run test
 bun run build
 ```
 
+Run the browser-extension integration tests after building the Chrome package:
+
+```sh
+bunx playwright install chromium
+bun run test:e2e
+```
+
 ## Project structure
 
 - `src/main-world/` — page-context hooks

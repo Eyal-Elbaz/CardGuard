@@ -1,0 +1,29 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const fixtures = new Map([
+  ["/fixtures/plain-top-level.html", "plain-top-level.html"],
+  ["/fixtures/processor-iframe.html", "processor-iframe.html"],
+  ["/fixtures/overlay-trick.html", "overlay-trick.html"],
+  ["/fixtures/untrusted-iframe.html", "untrusted-iframe.html"],
+]);
+const fixtureDirectory = resolve(process.cwd(), "fixtures");
+
+createServer(async (request, response) => {
+  const path = new URL(request.url ?? "/", "http://localhost").pathname;
+  if (path === "/health") {
+    response.writeHead(200).end("ok");
+    return;
+  }
+
+  const fixture = fixtures.get(path);
+  if (!fixture) {
+    response.writeHead(404).end("not found");
+    return;
+  }
+
+  const html = await readFile(resolve(fixtureDirectory, fixture));
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(html);
+}).listen(4173, "127.0.0.1");
