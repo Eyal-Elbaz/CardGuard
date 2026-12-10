@@ -1,4 +1,5 @@
 import {
+  isCardFieldMetadata,
   isKnownProcessorOrigin,
   registrableDomain,
   scoreSignals,
@@ -25,9 +26,6 @@ export interface CardFieldSnapshot {
   assessment: SignalScore;
 }
 
-const cardFieldTerms =
-  /\b(?:cc\s*(?:number|num|no|csc|cvv|cvc|exp(?:iration|iry)?)|card\s*(?:number|no|holder)?|credit\s*card|debit\s*card|credit|debit|cvv|cvc|csc|security\s*(?:code|number)|expir(?:y|ation)|valid\s*(?:thru|through))\b|כרטיס|אשראי|תוקף|קוד\s*אבטחה|tarjeta|cr[eé]dito|d[eé]bito|vencimiento|caducidad|c[oó]digo\s*(?:de\s*)?seguridad|carte|bancaire|cr[eé]dit|d[eé]bit|cryptogramme|expiration|[eé]ch[eé]ance|karten?(?:nummer)?|kredit|debit|sicherheitscode|pr[uü]f(?:ziffer|nummer)|ablaufdatum|g[uü]ltig/iu;
-const cardAutocomplete = /^(?:cc-number|cc-csc|cc-exp(?:-[a-z]+)?)$/i;
 const observedAttributes = [
   "autocomplete",
   "name",
@@ -60,47 +58,20 @@ function collectRoots(
   return roots;
 }
 
-function normalizeText(value: string): string {
-  return value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
-}
-
-function hasCardAutocomplete(input: HTMLInputElement): boolean {
-  return (input.getAttribute("autocomplete") ?? "")
-    .split(/\s+/)
-    .some((token) => cardAutocomplete.test(token));
-}
-
-function hasCardText(input: HTMLInputElement): boolean {
-  const attributes = ["name", "id", "placeholder", "aria-label"].map(
-    (name) => input.getAttribute(name) ?? "",
-  );
-  const labels = Array.from(input.labels ?? []).map(
-    (label) => label.textContent ?? "",
-  );
-  return [...attributes, ...labels].some((text) =>
-    cardFieldTerms.test(normalizeText(text)),
-  );
-}
-
-function hasCardLengthPattern(input: HTMLInputElement): boolean {
-  const maxLength = Number.parseInt(input.getAttribute("maxlength") ?? "", 10);
-  if (maxLength >= 13 && maxLength <= 19) {
-    return true;
-  }
-
-  const inputMode = (input.getAttribute("inputmode") ?? "").toLowerCase();
-  return (
-    ["numeric", "decimal", "tel"].includes(inputMode) &&
-    (maxLength === 3 || maxLength === 4)
-  );
-}
-
 function isCardField(input: HTMLInputElement): boolean {
-  return (
-    hasCardAutocomplete(input) ||
-    hasCardText(input) ||
-    hasCardLengthPattern(input)
-  );
+  const metadata = {
+    autocomplete: input.getAttribute("autocomplete") ?? "",
+    name: input.getAttribute("name") ?? "",
+    id: input.getAttribute("id") ?? "",
+    placeholder: input.getAttribute("placeholder") ?? "",
+    ariaLabel: input.getAttribute("aria-label") ?? "",
+    labels: Array.from(input.labels ?? []).map(
+      (label) => label.textContent ?? "",
+    ),
+    inputMode: input.getAttribute("inputmode") ?? "",
+    maxLength: input.getAttribute("maxlength") ?? "",
+  };
+  return isCardFieldMetadata(metadata);
 }
 
 function isHidden(input: HTMLInputElement): boolean {

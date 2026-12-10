@@ -4,7 +4,9 @@ export type Signal =
   | "cross-origin-form-action"
   | "insecure-form-action"
   | "hidden-card-field"
-  | "overlaid-card-field";
+  | "overlaid-card-field"
+  | "cross-origin-card-payload"
+  | "typed-card-egress";
 
 export type SignalLevel = "ok" | "warn" | "danger";
 
@@ -22,6 +24,8 @@ export const SIGNAL_SCORE_CONFIG = {
     "insecure-form-action": 4,
     "hidden-card-field": 4,
     "overlaid-card-field": 3,
+    "cross-origin-card-payload": 3,
+    "typed-card-egress": 5,
   },
   thresholds: {
     warn: 2,

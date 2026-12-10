@@ -7,6 +7,17 @@ const fixtures = new Map([
   ["/fixtures/processor-iframe.html", "processor-iframe.html"],
   ["/fixtures/overlay-trick.html", "overlay-trick.html"],
   ["/fixtures/untrusted-iframe.html", "untrusted-iframe.html"],
+  ["/fixtures/skimmer-sim/fetch.html", "skimmer-sim/fetch.html"],
+  ["/fixtures/skimmer-sim/beacon.html", "skimmer-sim/beacon.html"],
+  ["/fixtures/skimmer-sim/image.html", "skimmer-sim/image.html"],
+  [
+    "/fixtures/skimmer-sim/script-assignment.html",
+    "skimmer-sim/script-assignment.html",
+  ],
+  [
+    "/fixtures/skimmer-sim/legit-processor.html",
+    "skimmer-sim/legit-processor.html",
+  ],
 ]);
 const fixtureDirectory = resolve(process.cwd(), "fixtures");
 
