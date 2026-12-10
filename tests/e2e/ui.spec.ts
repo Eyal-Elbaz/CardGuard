@@ -81,6 +81,21 @@ async function openPopupForTab(tabId: number, pageUrl: string): Promise<Page> {
   return page;
 }
 
+async function expectSnapshot(
+  target: Page | ReturnType<Page["locator"]>,
+  name: string,
+  options: { fullPage?: boolean } = {},
+): Promise<void> {
+  // System font metrics differ between local Linux and ubuntu-latest CI runners.
+  if (process.env.CI) {
+    return;
+  }
+  await expect(target).toHaveScreenshot(name, {
+    ...options,
+    animations: "disabled",
+  });
+}
+
 test("shows a closed-shadow inline badge and reasons near a focused card field", async () => {
   const page = await openSite();
   const cardField = page.locator("input").first();
@@ -90,9 +105,7 @@ test("shows a closed-shadow inline badge and reasons near a focused card field",
   expect(
     await badge.evaluate((element) => (element as HTMLElement).shadowRoot),
   ).toBeNull();
-  await expect(badge).toHaveScreenshot("inline-badge-collapsed.png", {
-    animations: "disabled",
-  });
+  await expectSnapshot(badge, "inline-badge-collapsed.png");
 
   const box = await badge.boundingBox();
   if (!box) {
@@ -102,9 +115,7 @@ test("shows a closed-shadow inline badge and reasons near a focused card field",
   await expect
     .poll(async () => (await badge.boundingBox())?.height ?? 0)
     .toBeGreaterThan(box.height + 30);
-  await expect(badge).toHaveScreenshot("inline-badge-expanded.png", {
-    animations: "disabled",
-  });
+  await expectSnapshot(badge, "inline-badge-expanded.png");
   await page.close();
 });
 
@@ -129,9 +140,7 @@ test("renders the current tab score and only signal descriptions in the popup", 
   await expect(popup.locator("#signals")).toContainText(
     "Form submits over HTTP",
   );
-  await expect(popup.locator("body")).toHaveScreenshot("popup-score.png", {
-    animations: "disabled",
-  });
+  await expectSnapshot(popup.locator("body"), "popup-score.png");
   await popup.close();
   await site.close();
 });
@@ -142,10 +151,7 @@ test("renders the settings page and its external-lookup defaults", async () => {
   await expect(page.locator("h1")).toHaveText("CardGuard settings");
   await expect(page.locator("#rdap")).not.toBeChecked();
   await expect(page.locator("#safe-browsing")).not.toBeChecked();
-  await expect(page).toHaveScreenshot("options-defaults.png", {
-    fullPage: true,
-    animations: "disabled",
-  });
+  await expectSnapshot(page, "options-defaults.png", { fullPage: true });
   await page.close();
 });
 
