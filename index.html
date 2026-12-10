@@ -5,73 +5,231 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CardGuard</title>
     <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
       body {
+        background: #f5f7f9;
         color: #17212b;
         font:
           14px/1.45 system-ui,
+          -apple-system,
           sans-serif;
         margin: 0;
-        min-width: 310px;
-        padding: 16px;
+        width: 340px;
+        padding: 14px;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .brand {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+      }
+      .brand svg {
+        color: #0f5cc0;
+        flex-shrink: 0;
       }
       h1 {
-        font-size: 19px;
-        margin: 0 0 8px;
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
       }
       h2 {
-        font-size: 15px;
-        margin: 16px 0 6px;
+        color: #485762;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin: 0 0 6px;
+        text-transform: uppercase;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #d5dce1;
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .summary-card {
+        border-left: 4px solid #64748b;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .summary-card[data-level="danger"] {
+        background: #fef6f6;
+        border-color: #f3c6c6;
+        border-left-color: #bd2525;
+      }
+      .summary-card[data-level="warn"] {
+        background: #fffaf0;
+        border-color: #f3dfb6;
+        border-left-color: #ad7000;
+      }
+      .summary-card[data-level="ok"] {
+        background: #f4fbf6;
+        border-color: #c6e6d0;
+        border-left-color: #237a43;
       }
       #domain {
         color: #485762;
+        font-size: 13px;
+        font-weight: 500;
         overflow-wrap: anywhere;
       }
+      .score-row {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
       #score {
-        font-size: 24px;
+        font-size: 28px;
         font-weight: 700;
+        line-height: 1.1;
       }
       #level {
+        background: #e9eef3;
+        border-radius: 999px;
+        color: #17212b;
+        font-size: 12px;
         font-weight: 700;
+        padding: 3px 10px;
+      }
+      .summary-card[data-level="danger"] #level {
+        background: #bd2525;
+        color: #fff;
+      }
+      .summary-card[data-level="warn"] #level {
+        background: #ad7000;
+        color: #fff;
+      }
+      .summary-card[data-level="ok"] #level {
+        background: #237a43;
+        color: #fff;
       }
       #signals {
-        margin: 6px 0;
-        padding-left: 20px;
+        margin: 0;
+        padding-left: 18px;
+      }
+      #signals li + li {
+        margin-top: 4px;
       }
       button,
       a {
         font: inherit;
       }
       button {
-        margin: 4px 4px 4px 0;
-        padding: 6px 9px;
+        background: #fff;
+        border: 1px solid #c3cdd6;
+        border-radius: 7px;
+        color: #17212b;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 11px;
+        transition:
+          background-color 0.12s ease,
+          border-color 0.12s ease;
+      }
+      button:hover:not(:disabled) {
+        background: #f0f4f8;
+        border-color: #9fb0be;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #0f5cc0;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
       }
       .actions {
         display: flex;
         flex-wrap: wrap;
+        gap: 8px;
+      }
+      .actions button {
+        flex: 1 1 auto;
       }
       #status {
+        color: #237a43;
+        font-size: 13px;
+        margin: 0;
         min-height: 1.4em;
+      }
+      .footer {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      #options {
+        color: #0f5cc0;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      #options:hover {
+        text-decoration: underline;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>CardGuard</h1>
-      <div id="domain">Checking current site…</div>
-      <div id="score" aria-live="polite">—</div>
-      <div id="level"></div>
-      <h2>Signals</h2>
-      <ul id="signals">
-        <li>No card fields detected.</li>
-      </ul>
+      <header class="header">
+        <div class="brand">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <h1>CardGuard</h1>
+        </div>
+        <a id="options" href="options.html">Settings</a>
+      </header>
+      <section id="summary-card" class="card summary-card" data-level="idle">
+        <div id="domain">Checking current site…</div>
+        <div class="score-row">
+          <div id="score" aria-live="polite">—</div>
+          <div id="level"></div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Signals</h2>
+        <ul id="signals">
+          <li>No card fields detected.</li>
+        </ul>
+      </section>
       <div class="actions">
         <button id="trust" type="button" disabled>Trust this site</button>
         <button id="report" type="button" disabled>
           Report false positive
         </button>
       </div>
-      <p id="status" role="status"></p>
-      <a id="options" href="options.html">Settings</a>
+      <div class="footer">
+        <p id="status" role="status"></p>
+      </div>
     </main>
     <script type="module" src="/src/ui/popup.ts"></script>
   </body>

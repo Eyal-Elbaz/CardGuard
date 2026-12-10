@@ -49,6 +49,7 @@ export function createInlineBadge(
   const shadow = host.attachShadow({ mode: "closed" });
   let currentAssessment = assessment;
   let anchor: HTMLInputElement | null = null;
+  let isExpanded = false;
 
   const render = (): void => {
     shadow.replaceChildren();
@@ -58,25 +59,58 @@ export function createInlineBadge(
         all: initial;
         color: #17212b;
         display: block;
-        font: 14px/1.4 system-ui, sans-serif;
-        max-width: 290px;
+        font: 13.5px/1.45 system-ui, -apple-system, sans-serif;
+        max-width: 300px;
         pointer-events: auto;
         position: fixed;
         z-index: 2147483647;
       }
       .cardguard {
         background: #fff;
-        border: 1px solid #53616d;
+        border: 1px solid #cbd5e1;
         border-left: 5px solid var(--accent);
-        border-radius: 6px;
-        box-shadow: 0 3px 14px #0004;
-        padding: 9px 12px;
+        border-radius: 8px;
+        box-shadow: 0 6px 20px #0f172a26;
+        padding: 10px 12px;
       }
-      .level { font-weight: 700; }
-      details { margin-top: 4px; }
-      summary { cursor: pointer; font-weight: 600; }
-      ul { margin: 6px 0 0; padding-left: 20px; }
-      li + li { margin-top: 3px; }
+      .level {
+        align-items: center;
+        display: flex;
+        font-weight: 700;
+        gap: 7px;
+      }
+      .dot {
+        background: var(--accent);
+        border-radius: 999px;
+        display: inline-block;
+        flex-shrink: 0;
+        height: 8px;
+        width: 8px;
+      }
+      details {
+        margin-top: 5px;
+      }
+      summary {
+        border-radius: 4px;
+        color: #0f5cc0;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 0;
+      }
+      summary:focus-visible {
+        outline: 2px solid #0f5cc0;
+        outline-offset: 2px;
+      }
+      ul {
+        color: #334155;
+        font-size: 13px;
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+      li + li {
+        margin-top: 4px;
+      }
       .danger { --accent: #bd2525; }
       .warn { --accent: #ad7000; }
       .ok { --accent: #237a43; }
@@ -86,8 +120,17 @@ export function createInlineBadge(
     container.setAttribute("role", "status");
     const level = document.createElement("div");
     level.className = "level";
-    level.textContent = `CardGuard: ${levelText(currentAssessment.level)}`;
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("aria-hidden", "true");
+    const levelLabel = document.createElement("span");
+    levelLabel.textContent = `CardGuard: ${levelText(currentAssessment.level)}`;
+    level.append(dot, levelLabel);
     const details = document.createElement("details");
+    details.open = isExpanded;
+    details.addEventListener("toggle", () => {
+      isExpanded = details.open;
+    });
     const summary = document.createElement("summary");
     summary.textContent = "Why?";
     const list = document.createElement("ul");

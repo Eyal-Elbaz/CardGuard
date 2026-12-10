@@ -8,72 +8,162 @@
       :root {
         color-scheme: light;
       }
+      * {
+        box-sizing: border-box;
+      }
       body {
         background: #f5f7f9;
         color: #17212b;
         font:
           15px/1.5 system-ui,
+          -apple-system,
           sans-serif;
         margin: 0 auto;
         max-width: 760px;
-        padding: 24px;
+        padding: 28px 24px;
+      }
+      .page-header {
+        margin-bottom: 18px;
       }
       h1 {
-        font-size: 25px;
+        font-size: 24px;
+        margin: 0 0 4px;
+      }
+      .subtitle {
+        color: #485762;
+        margin: 0;
       }
       h2 {
-        font-size: 18px;
-        margin: 0 0 10px;
+        font-size: 17px;
+        margin: 0 0 12px;
       }
       section {
         background: #fff;
         border: 1px solid #d5dce1;
-        border-radius: 8px;
+        border-radius: 10px;
         margin: 14px 0;
-        padding: 16px;
+        padding: 18px;
       }
       label {
         display: block;
         margin: 8px 0;
       }
+      input[type="checkbox"] {
+        accent-color: #0f5cc0;
+        margin-right: 6px;
+      }
       input[type="text"],
       input[type="password"] {
+        border: 1px solid #c3cdd6;
+        border-radius: 7px;
+        font: inherit;
         max-width: 100%;
-        padding: 7px;
+        padding: 7px 10px;
         width: 360px;
       }
+      input[type="text"]:focus-visible,
+      input[type="password"]:focus-visible,
+      input[type="range"]:focus-visible,
+      button:focus-visible {
+        outline: 2px solid #0f5cc0;
+        outline-offset: 2px;
+      }
+      input:disabled {
+        background: #f1f4f7;
+        color: #6b7b88;
+      }
       button {
+        background: #fff;
+        border: 1px solid #c3cdd6;
+        border-radius: 7px;
+        color: #17212b;
+        cursor: pointer;
         font: inherit;
-        padding: 6px 10px;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 7px 12px;
+        transition:
+          background-color 0.12s ease,
+          border-color 0.12s ease;
+      }
+      button:hover {
+        background: #f0f4f8;
+        border-color: #9fb0be;
+      }
+      #save {
+        background: #0f5cc0;
+        border-color: #0f5cc0;
+        color: #fff;
+        padding: 9px 16px;
+      }
+      #save:hover {
+        background: #0c4da3;
+        border-color: #0c4da3;
+      }
+      .helper {
+        color: #485762;
+        font-size: 13.5px;
+        margin: 8px 0 0;
+      }
+      .input-row {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
       }
       ul {
-        padding-left: 22px;
+        margin: 10px 0;
+        padding-left: 0;
       }
       li {
-        margin: 4px 0;
+        list-style: none;
+        margin: 6px 0;
       }
       .domain-entry {
         align-items: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
         display: flex;
         gap: 8px;
+        padding: 6px 10px;
       }
       .domain-entry button {
+        font-size: 13px;
         margin-left: auto;
+        padding: 4px 10px;
       }
       #sensitivity {
+        accent-color: #0f5cc0;
         width: min(420px, 100%);
       }
-      #save-status {
+      .save-row {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      #save-status,
+      #list-status {
+        color: #237a43;
+        font-size: 14px;
+        margin: 8px 0 0;
         min-height: 1.5em;
+      }
+      .save-row #save-status {
+        margin: 0;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>CardGuard settings</h1>
-      <p>
-        CardGuard warns about risk signals and never blocks pages or payments.
-      </p>
+      <header class="page-header">
+        <h1>CardGuard settings</h1>
+        <p class="subtitle">
+          CardGuard warns about risk signals and never blocks pages or payments.
+        </p>
+      </header>
       <section>
         <h2>External lookups</h2>
         <label
@@ -86,7 +176,7 @@
         >
         <label for="api-key">Google API key</label>
         <input id="api-key" type="password" autocomplete="off" />
-        <p>
+        <p class="helper">
           Stored locally by this extension and sent only to Google when
           hash-prefix checks are enabled. No lookup runs until a key is
           provided.
@@ -111,14 +201,18 @@
         <h2>Domain lists</h2>
         <form id="allowlist-form">
           <label for="allowlist-entry">Trusted registrable domain</label>
-          <input id="allowlist-entry" type="text" placeholder="example.com" />
-          <button type="submit">Add trusted domain</button>
+          <div class="input-row">
+            <input id="allowlist-entry" type="text" placeholder="example.com" />
+            <button type="submit">Add trusted domain</button>
+          </div>
         </form>
         <ul id="allowlist"></ul>
         <form id="denylist-form">
           <label for="denylist-entry">Denied registrable domain</label>
-          <input id="denylist-entry" type="text" placeholder="example.com" />
-          <button type="submit">Add denied domain</button>
+          <div class="input-row">
+            <input id="denylist-entry" type="text" placeholder="example.com" />
+            <button type="submit">Add denied domain</button>
+          </div>
         </form>
         <ul id="denylist"></ul>
         <p id="list-status" role="status"></p>
@@ -129,10 +223,12 @@
           >Sensitivity: <output id="sensitivity-value"></output
         ></label>
         <input id="sensitivity" type="range" min="0" max="100" step="1" />
-        <p id="thresholds"></p>
+        <p id="thresholds" class="helper"></p>
       </section>
-      <button id="save" type="button">Save settings</button>
-      <p id="save-status" role="status"></p>
+      <div class="save-row">
+        <button id="save" type="button">Save settings</button>
+        <p id="save-status" role="status"></p>
+      </div>
     </main>
     <script type="module" src="/src/ui/options.ts"></script>
   </body>

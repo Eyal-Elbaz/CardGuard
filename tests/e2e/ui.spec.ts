@@ -98,7 +98,10 @@ test("shows a closed-shadow inline badge and reasons near a focused card field",
   if (!box) {
     throw new Error("Inline badge has no visible bounds");
   }
-  await page.mouse.click(box.x + 48, box.y + 44);
+  await page.mouse.click(box.x + 36, box.y + box.height - 16);
+  await expect
+    .poll(async () => (await badge.boundingBox())?.height ?? 0)
+    .toBeGreaterThan(box.height + 30);
   await expect(badge).toHaveScreenshot("inline-badge-expanded.png", {
     animations: "disabled",
   });
@@ -192,4 +195,66 @@ test("saves domain lists and opens a redacted false-positive issue", async () =>
   });
   await options.close();
   await site.close();
+});
+
+test("trusts the current site from the popup and clears its signals", async () => {
+  const site = await openSite();
+  const tabId = await currentTabId();
+  await expect
+    .poll(async () =>
+      worker?.evaluate(async (id) => {
+        const state = await chrome.storage.session.get(`tab:${id}`);
+        const value = state[`tab:${id}`] as { signals?: unknown } | undefined;
+        return Array.isArray(value?.signals) ? value.signals.length : 0;
+      }, tabId),
+    )
+    .toBeGreaterThan(0);
+
+  const popup = await openPopupForTab(
+    tabId,
+    "http://shop.example.com:4173/fixtures/plain-top-level.html",
+  );
+  await popup.getByRole("button", { name: "Trust this site" }).click();
+  await expect(popup.locator("#status")).toHaveText(
+    "example.com is now trusted.",
+  );
+  await expect(popup.locator("#score")).toHaveText("—");
+  await expect(popup.locator("#level")).toHaveText("No card fields detected");
+
+  const stored = await popup.evaluate(async () => {
+    const result = await chrome.storage.local.get("cardguard-settings");
+    return result["cardguard-settings"] as { allowlist?: string[] };
+  });
+  expect(stored.allowlist).toContain("example.com");
+
+  await popup.evaluate(async () => {
+    await chrome.storage.local.remove("cardguard-settings");
+  });
+  await popup.close();
+  await site.close();
+});
+
+test("validates domain list entries, removes entries, and toggles API key", async () => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+
+  const apiKey = options.locator("#api-key");
+  await expect(apiKey).toBeDisabled();
+  await options.locator("#safe-browsing").check();
+  await expect(apiKey).toBeEnabled();
+
+  await options.locator("#allowlist-entry").fill("https://example.com/pay");
+  await options.getByRole("button", { name: "Add trusted domain" }).click();
+  await expect(options.locator("#list-status")).toHaveText(
+    "Enter a registrable domain only, such as example.com.",
+  );
+  await expect(options.locator("#allowlist li")).toHaveCount(0);
+
+  await options.locator("#allowlist-entry").fill("trusted.example");
+  await options.getByRole("button", { name: "Add trusted domain" }).click();
+  await expect(options.locator("#allowlist li")).toHaveCount(1);
+  await options.getByRole("button", { name: "Remove trusted.example" }).click();
+  await expect(options.locator("#allowlist li")).toHaveCount(0);
+
+  await options.close();
 });

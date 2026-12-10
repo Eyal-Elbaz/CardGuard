@@ -117,6 +117,7 @@ function render(): void {
           thresholdsForSensitivity(currentSettings.sensitivity),
         )
       : null;
+  element("summary-card").dataset.level = score ? score.level : "idle";
   element("domain").textContent =
     activeDomain ?? "This page has no registrable domain.";
   element("score").textContent = score ? String(score.score) : "—";
