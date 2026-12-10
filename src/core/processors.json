@@ -1,0 +1,29 @@
+{
+  "origins": [
+    "https://js.stripe.com",
+    "https://api.stripe.com",
+    "https://checkout.stripe.com",
+    "https://hooks.stripe.com",
+    "https://checkoutshopper-live.adyen.com",
+    "https://checkoutshopper-test.adyen.com",
+    "https://checkoutshopper-live-us.adyen.com",
+    "https://www.paypal.com",
+    "https://www.sandbox.paypal.com",
+    "https://www.paypalobjects.com",
+    "https://js.braintreegateway.com",
+    "https://api.braintreegateway.com",
+    "https://payments.braintree-api.com",
+    "https://web.squarecdn.com",
+    "https://connect.squareup.com",
+    "https://api.squareup.com",
+    "https://cdn.checkout.com",
+    "https://frames.checkout.com",
+    "https://api.checkout.com",
+    "https://js.mollie.com",
+    "https://api.mollie.com",
+    "https://www.mollie.com",
+    "https://x.klarnacdn.net",
+    "https://js.klarna.com",
+    "https://api.klarna.com"
+  ]
+}
