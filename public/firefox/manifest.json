@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "CardGuard",
+  "version": "0.1.0",
+  "description": "Warns when a card-entry form looks suspicious.",
+  "action": {
+    "default_popup": "index.html"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cardguard@example.org",
+      "strict_min_version": "128.0"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
