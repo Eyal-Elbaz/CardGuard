@@ -25,6 +25,34 @@ import {
   type DomainAgeCache,
   type SafeBrowsingCache,
 } from "./reputation";
+import { emitTestLog, type CardGuardTestEntry } from "./test-bridge";
+
+function toTestEntries(
+  score: SignalScore,
+  channel: string,
+  destination: string | null,
+): CardGuardTestEntry[] {
+  if (score.reasons.length === 0) {
+    return [
+      {
+        ruleId: "no-signal",
+        severity: "ok",
+        channel,
+        destination,
+        redactedPan: null,
+        ts: Date.now(),
+      },
+    ];
+  }
+  return score.reasons.map((ruleId) => ({
+    ruleId,
+    severity: score.level,
+    channel,
+    destination,
+    redactedPan: null,
+    ts: Date.now(),
+  }));
+}
 
 interface ContentSignalMessage {
   type: "CARDGUARD_SIGNALS";
@@ -247,6 +275,7 @@ async function writeTabState(
   }
   await setBadge(tabId, score);
   await pushScore(tabId, score);
+  emitTestLog(toTestEntries(score, "aggregated", canonicalOrigin(pageUrl)));
 }
 
 /**
@@ -307,6 +336,7 @@ async function clearTab(tabId: number): Promise<void> {
     const score: SignalScore = { score: 0, level: "ok", reasons: [] };
     await setBadge(tabId, score);
     await pushScore(tabId, score);
+    emitTestLog(toTestEntries(score, "state", null));
   });
 }
 
@@ -489,6 +519,16 @@ function handleWebRequest(
       if (pageDomain && settings.allowlist.includes(pageDomain)) {
         return;
       }
+      emitTestLog([
+        {
+          ruleId: "cross-origin-card-payload",
+          severity: "warn",
+          channel: "webRequest",
+          destination: destinationOrigin,
+          redactedPan: null,
+          ts: Date.now(),
+        },
+      ]);
       await queueTabOperation(details.tabId, async () => {
         const state = await readTabState(details.tabId);
         const next = applyNetworkObservation(state, [

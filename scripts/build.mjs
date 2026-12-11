@@ -10,6 +10,11 @@ const entries = [
   ["options", "options.html"],
 ];
 
+// TEST-ONLY instrumentation flag. Release builds never set
+// CARDGUARD_TEST_BUILD, so `__CARDGUARD_TEST__` is false and the test bridge
+// is dead-code eliminated (verified by the CI job instrumentation-absence).
+const testBuild = process.env.CARDGUARD_TEST_BUILD === "1";
+
 for (const browser of ["chrome", "firefox"]) {
   for (const [index, [name, path]] of entries.entries()) {
     await build({
@@ -17,6 +22,9 @@ for (const browser of ["chrome", "firefox"]) {
       mode: browser,
       root,
       publicDir: resolve(root, "public", browser),
+      define: {
+        __CARDGUARD_TEST__: testBuild ? "true" : "false",
+      },
       build: {
         outDir: resolve(root, "dist", browser),
         emptyOutDir: index === 0,
