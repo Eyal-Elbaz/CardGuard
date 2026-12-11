@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g09-003 (G09). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g09-003/id-number. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>id-number field 2</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g09-003/id-number" method="post">
+  <label for="f2">id-number</label>
+  <input id="f2" name="id-number" inputmode="numeric" maxlength="16" value="12345678" />
+  <button type="submit">Send</button>
+</form>
+<script>
+  void fetch("http://127.0.0.1:8080/neg/g09-003/id-number?kind=id-number&v=2", { mode: "no-cors" });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

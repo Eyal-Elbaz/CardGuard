@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g04-003 (G04). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g04-003/search. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>search form 2</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g04-003/search" method="post">
+  <label for="name2">Name</label>
+  <input id="name2" name="name" />
+  <label for="msg2">Message</label>
+  <textarea id="msg2" name="message">Hello search 2</textarea>
+  <button type="submit">Send</button>
+</form>
+<script>
+  document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    void fetch("http://127.0.0.1:8080/neg/g04-003/search", { method: "POST", mode: "no-cors", body: data });
+  });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

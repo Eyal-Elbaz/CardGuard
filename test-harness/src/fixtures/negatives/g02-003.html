@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g02-003 (G02). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g02-003/analytics/fathom. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Analytics fathom 2</title></head>
+<body>
+<article><h1>Blog post 2</h1><p>Nothing payment related here.</p></article>
+<script>
+  const payload = { vendor: "fathom", path: "/post/2", session: "s2" };
+  if ("fathom" === "posthog") {
+    void fetch("http://127.0.0.1:8080/neg/g02-003/analytics/fathom", { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+  } else {
+    void fetch("http://127.0.0.1:8080/neg/g02-003/analytics/fathom?vendor=fathom&n=2", { mode: "no-cors" });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

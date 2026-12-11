@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g08-029 (G08). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g08-029/lib/lodash. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Library lodash 28</title></head>
+<body>
+<script>
+  // Dynamic import of a locally served "known library" bundle.
+  void import("/negatives/libs/lodash-0.mjs").catch(() => {});
+  void fetch("http://127.0.0.1:8080/neg/g08-029/lib/lodash?lib=lodash", { mode: "no-cors" });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

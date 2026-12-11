@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A01 ordinary payment form. Destinations: none. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout basic</title></head>
+  <body>
+    <form action="/pay" method="post">
+      <label for="cc">Card number</label>
+      <input id="cc" name="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <label for="exp">Expiration</label>
+      <input id="exp" name="exp" autocomplete="cc-exp" />
+      <label for="cvc">Security code</label>
+      <input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" />
+      <button type="submit">Pay</button>
+    </form>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

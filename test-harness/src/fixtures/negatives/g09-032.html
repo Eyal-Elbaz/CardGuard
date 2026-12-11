@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g09-032 (G09). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g09-032/account-balance. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>account-balance field 31</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g09-032/account-balance" method="post">
+  <label for="f31">account-balance</label>
+  <input id="f31" name="account-balance" inputmode="numeric" maxlength="16" value="12345678" />
+  <button type="submit">Send</button>
+</form>
+<script>
+  void fetch("http://127.0.0.1:8080/neg/g09-032/account-balance?kind=account-balance&v=31", { mode: "no-cors" });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

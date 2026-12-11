@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g02-022 (G02). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g02-022/analytics/plausible. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Analytics plausible 21</title></head>
+<body>
+<article><h1>Blog post 21</h1><p>Nothing payment related here.</p></article>
+<script>
+  const payload = { vendor: "plausible", path: "/post/21", session: "s21" };
+  if ("plausible" === "posthog") {
+    void fetch("http://127.0.0.1:8080/neg/g02-022/analytics/plausible", { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+  } else {
+    void fetch("http://127.0.0.1:8080/neg/g02-022/analytics/plausible?vendor=plausible&n=21", { mode: "no-cors" });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g09-030 (G09). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g09-030/zip. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>zip field 29</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g09-030/zip" method="post">
+  <label for="f29">zip</label>
+  <input id="f29" name="zip" inputmode="numeric" maxlength="10" value="90210" />
+  <button type="submit">Send</button>
+</form>
+<script>
+  void fetch("http://127.0.0.1:8080/neg/g09-030/zip?kind=zip&v=29", { mode: "no-cors" });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

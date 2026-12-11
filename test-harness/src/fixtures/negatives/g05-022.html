@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g05-022 (G05). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g05-022/verify. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>OTP 21</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g05-022/verify" method="post">
+  <label for="code21">Verification code</label>
+  <input id="code21" inputmode="numeric" maxlength="6" autocomplete="one-time-code" name="otp" />
+  <button type="submit">Verify</button>
+</form>
+<script>
+  // Prefill a six-digit code (not Luhn-valid, not card-length).
+  document.getElementById("code21").value = String(100000 + 21 * 7).slice(0, 6);
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

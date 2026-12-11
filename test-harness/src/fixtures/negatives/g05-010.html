@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g05-010 (G05). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g05-010/verify. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>OTP 9</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g05-010/verify" method="post">
+  <label for="code9">Verification code</label>
+  <input id="code9" inputmode="numeric" maxlength="6" autocomplete="one-time-code" name="otp" />
+  <button type="submit">Verify</button>
+</form>
+<script>
+  // Prefill a six-digit code (not Luhn-valid, not card-length).
+  document.getElementById("code9").value = String(100000 + 9 * 7).slice(0, 6);
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

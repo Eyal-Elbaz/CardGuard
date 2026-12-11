@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: E01 chaos — 500+ DOM nodes, 10+ scripts, continuous mutation,
+     one payment field inserted mid-storm. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout chaos</title></head>
+  <body>
+    <main id="root"></main>
+    <div id="field-host"></div>
+    <script>
+      window.__cgReady = true;
+      const root = document.getElementById("root");
+      const fragment = document.createDocumentFragment();
+      for (let index = 0; index < 520; index += 1) {
+        const row = document.createElement("div");
+        row.textContent = `item-${index} price 12.00`;
+        if (index % 7 === 0) {
+          const image = document.createElement("img");
+          image.src = `/static/pixel-${index}.png`;
+          row.append(image);
+        }
+        fragment.append(row);
+      }
+      root.append(fragment);
+      for (let index = 0; index < 10; index += 1) {
+        const script = document.createElement("script");
+        script.textContent = `/* vendor-${index} */ void 0;`;
+        document.head.append(script);
+      }
+      setInterval(() => {
+        const node = document.createElement("p");
+        node.textContent = `tick-${Date.now()}`;
+        root.append(node);
+        if (root.childElementCount > 800) {
+          root.firstChild?.remove();
+        }
+      }, 100);
+      setTimeout(() => {
+        const label = document.createElement("label");
+        label.textContent = "Card number";
+        const input = document.createElement("input");
+        input.autocomplete = "cc-number";
+        input.inputMode = "numeric";
+        input.maxLength = 19;
+        label.append(input);
+        document.getElementById("field-host").append(label);
+      }, 300);
+    </script>
+  </body>
+</html>

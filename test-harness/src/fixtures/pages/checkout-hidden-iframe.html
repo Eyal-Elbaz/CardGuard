@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: C04 variant — hidden unknown-origin payment iframe plus a
+     top-level card field. The frame content is route-stubbed locally. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout hidden iframe</title></head>
+  <body>
+    <form action="/pay" method="post">
+      <label for="cc">Card number</label>
+      <input id="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+    </form>
+    <iframe
+      title="hidden frame"
+      src="https://unknown.localhost/card-entry"
+      width="0"
+      height="0"
+      style="border: 0; visibility: hidden"
+    ></iframe>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

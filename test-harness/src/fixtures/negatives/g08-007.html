@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g08-007 (G08). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g08-007/lib/date-fns. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Library date-fns 6</title></head>
+<body>
+<script>
+  // Dynamic import of a locally served "known library" bundle.
+  void import("/negatives/libs/date-fns-2.mjs").catch(() => {});
+  void fetch("http://127.0.0.1:8080/neg/g08-007/lib/date-fns?lib=date-fns", { mode: "no-cors" });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>
