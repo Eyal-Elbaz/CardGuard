@@ -1,0 +1,3155 @@
+{
+  "generatedAt": "deterministic (no timestamp)",
+  "cases": [
+    {
+      "id": "g01-001",
+      "category": "G01",
+      "page": "negatives/g01-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-001/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-002",
+      "category": "G01",
+      "page": "negatives/g01-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-002/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-003",
+      "category": "G01",
+      "page": "negatives/g01-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-003/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-004",
+      "category": "G01",
+      "page": "negatives/g01-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-004/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-005",
+      "category": "G01",
+      "page": "negatives/g01-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-005/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-006",
+      "category": "G01",
+      "page": "negatives/g01-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-006/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-007",
+      "category": "G01",
+      "page": "negatives/g01-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-007/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-008",
+      "category": "G01",
+      "page": "negatives/g01-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-008/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-009",
+      "category": "G01",
+      "page": "negatives/g01-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-009/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-010",
+      "category": "G01",
+      "page": "negatives/g01-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-010/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-011",
+      "category": "G01",
+      "page": "negatives/g01-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-011/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-012",
+      "category": "G01",
+      "page": "negatives/g01-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-012/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-013",
+      "category": "G01",
+      "page": "negatives/g01-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-013/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-014",
+      "category": "G01",
+      "page": "negatives/g01-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-014/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-015",
+      "category": "G01",
+      "page": "negatives/g01-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-015/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-016",
+      "category": "G01",
+      "page": "negatives/g01-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-016/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-017",
+      "category": "G01",
+      "page": "negatives/g01-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-017/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-018",
+      "category": "G01",
+      "page": "negatives/g01-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-018/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-019",
+      "category": "G01",
+      "page": "negatives/g01-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-019/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-020",
+      "category": "G01",
+      "page": "negatives/g01-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-020/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-021",
+      "category": "G01",
+      "page": "negatives/g01-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-021/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-022",
+      "category": "G01",
+      "page": "negatives/g01-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-022/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-023",
+      "category": "G01",
+      "page": "negatives/g01-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-023/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-024",
+      "category": "G01",
+      "page": "negatives/g01-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-024/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-025",
+      "category": "G01",
+      "page": "negatives/g01-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-025/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-026",
+      "category": "G01",
+      "page": "negatives/g01-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-026/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-027",
+      "category": "G01",
+      "page": "negatives/g01-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-027/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-028",
+      "category": "G01",
+      "page": "negatives/g01-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-028/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-029",
+      "category": "G01",
+      "page": "negatives/g01-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-029/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-030",
+      "category": "G01",
+      "page": "negatives/g01-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-030/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-031",
+      "category": "G01",
+      "page": "negatives/g01-031.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-031/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-032",
+      "category": "G01",
+      "page": "negatives/g01-032.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-032/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-033",
+      "category": "G01",
+      "page": "negatives/g01-033.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-033/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-034",
+      "category": "G01",
+      "page": "negatives/g01-034.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-034/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-035",
+      "category": "G01",
+      "page": "negatives/g01-035.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-035/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-036",
+      "category": "G01",
+      "page": "negatives/g01-036.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-036/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-037",
+      "category": "G01",
+      "page": "negatives/g01-037.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-037/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-038",
+      "category": "G01",
+      "page": "negatives/g01-038.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-038/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-039",
+      "category": "G01",
+      "page": "negatives/g01-039.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-039/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-040",
+      "category": "G01",
+      "page": "negatives/g01-040.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-040/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-041",
+      "category": "G01",
+      "page": "negatives/g01-041.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-041/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-042",
+      "category": "G01",
+      "page": "negatives/g01-042.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-042/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-043",
+      "category": "G01",
+      "page": "negatives/g01-043.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-043/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-044",
+      "category": "G01",
+      "page": "negatives/g01-044.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-044/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-045",
+      "category": "G01",
+      "page": "negatives/g01-045.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-045/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-046",
+      "category": "G01",
+      "page": "negatives/g01-046.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-046/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-047",
+      "category": "G01",
+      "page": "negatives/g01-047.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-047/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-048",
+      "category": "G01",
+      "page": "negatives/g01-048.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-048/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-049",
+      "category": "G01",
+      "page": "negatives/g01-049.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-049/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-050",
+      "category": "G01",
+      "page": "negatives/g01-050.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-050/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-051",
+      "category": "G01",
+      "page": "negatives/g01-051.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-051/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-052",
+      "category": "G01",
+      "page": "negatives/g01-052.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-052/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-053",
+      "category": "G01",
+      "page": "negatives/g01-053.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-053/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-054",
+      "category": "G01",
+      "page": "negatives/g01-054.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-054/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-055",
+      "category": "G01",
+      "page": "negatives/g01-055.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-055/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-056",
+      "category": "G01",
+      "page": "negatives/g01-056.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-056/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-057",
+      "category": "G01",
+      "page": "negatives/g01-057.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-057/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-058",
+      "category": "G01",
+      "page": "negatives/g01-058.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-058/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-059",
+      "category": "G01",
+      "page": "negatives/g01-059.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-059/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g01-060",
+      "category": "G01",
+      "page": "negatives/g01-060.html",
+      "destination": "http://127.0.0.1:8080/neg/g01-060/order-confirm",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-001",
+      "category": "G02",
+      "page": "negatives/g02-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-001/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-002",
+      "category": "G02",
+      "page": "negatives/g02-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-002/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-003",
+      "category": "G02",
+      "page": "negatives/g02-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-003/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-004",
+      "category": "G02",
+      "page": "negatives/g02-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-004/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-005",
+      "category": "G02",
+      "page": "negatives/g02-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-005/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-006",
+      "category": "G02",
+      "page": "negatives/g02-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-006/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-007",
+      "category": "G02",
+      "page": "negatives/g02-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-007/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-008",
+      "category": "G02",
+      "page": "negatives/g02-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-008/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-009",
+      "category": "G02",
+      "page": "negatives/g02-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-009/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-010",
+      "category": "G02",
+      "page": "negatives/g02-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-010/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-011",
+      "category": "G02",
+      "page": "negatives/g02-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-011/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-012",
+      "category": "G02",
+      "page": "negatives/g02-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-012/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-013",
+      "category": "G02",
+      "page": "negatives/g02-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-013/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-014",
+      "category": "G02",
+      "page": "negatives/g02-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-014/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-015",
+      "category": "G02",
+      "page": "negatives/g02-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-015/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-016",
+      "category": "G02",
+      "page": "negatives/g02-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-016/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-017",
+      "category": "G02",
+      "page": "negatives/g02-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-017/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-018",
+      "category": "G02",
+      "page": "negatives/g02-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-018/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-019",
+      "category": "G02",
+      "page": "negatives/g02-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-019/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-020",
+      "category": "G02",
+      "page": "negatives/g02-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-020/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-021",
+      "category": "G02",
+      "page": "negatives/g02-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-021/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-022",
+      "category": "G02",
+      "page": "negatives/g02-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-022/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-023",
+      "category": "G02",
+      "page": "negatives/g02-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-023/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-024",
+      "category": "G02",
+      "page": "negatives/g02-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-024/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-025",
+      "category": "G02",
+      "page": "negatives/g02-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-025/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-026",
+      "category": "G02",
+      "page": "negatives/g02-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-026/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-027",
+      "category": "G02",
+      "page": "negatives/g02-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-027/analytics/fathom",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-028",
+      "category": "G02",
+      "page": "negatives/g02-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-028/analytics/posthog",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-029",
+      "category": "G02",
+      "page": "negatives/g02-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-029/analytics/ga4",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g02-030",
+      "category": "G02",
+      "page": "negatives/g02-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g02-030/analytics/plausible",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-001",
+      "category": "G03",
+      "page": "negatives/g03-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-001/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-002",
+      "category": "G03",
+      "page": "negatives/g03-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-002/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-003",
+      "category": "G03",
+      "page": "negatives/g03-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-003/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-004",
+      "category": "G03",
+      "page": "negatives/g03-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-004/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-005",
+      "category": "G03",
+      "page": "negatives/g03-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-005/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-006",
+      "category": "G03",
+      "page": "negatives/g03-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-006/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-007",
+      "category": "G03",
+      "page": "negatives/g03-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-007/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-008",
+      "category": "G03",
+      "page": "negatives/g03-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-008/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-009",
+      "category": "G03",
+      "page": "negatives/g03-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-009/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-010",
+      "category": "G03",
+      "page": "negatives/g03-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-010/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-011",
+      "category": "G03",
+      "page": "negatives/g03-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-011/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-012",
+      "category": "G03",
+      "page": "negatives/g03-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-012/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-013",
+      "category": "G03",
+      "page": "negatives/g03-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-013/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-014",
+      "category": "G03",
+      "page": "negatives/g03-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-014/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-015",
+      "category": "G03",
+      "page": "negatives/g03-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-015/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-016",
+      "category": "G03",
+      "page": "negatives/g03-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-016/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-017",
+      "category": "G03",
+      "page": "negatives/g03-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-017/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-018",
+      "category": "G03",
+      "page": "negatives/g03-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-018/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-019",
+      "category": "G03",
+      "page": "negatives/g03-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-019/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-020",
+      "category": "G03",
+      "page": "negatives/g03-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-020/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-021",
+      "category": "G03",
+      "page": "negatives/g03-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-021/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-022",
+      "category": "G03",
+      "page": "negatives/g03-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-022/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-023",
+      "category": "G03",
+      "page": "negatives/g03-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-023/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-024",
+      "category": "G03",
+      "page": "negatives/g03-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-024/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-025",
+      "category": "G03",
+      "page": "negatives/g03-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-025/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-026",
+      "category": "G03",
+      "page": "negatives/g03-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-026/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-027",
+      "category": "G03",
+      "page": "negatives/g03-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-027/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-028",
+      "category": "G03",
+      "page": "negatives/g03-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-028/errors/sentry",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-029",
+      "category": "G03",
+      "page": "negatives/g03-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-029/errors/rollbar",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g03-030",
+      "category": "G03",
+      "page": "negatives/g03-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g03-030/errors/datadog-rum",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-001",
+      "category": "G04",
+      "page": "negatives/g04-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-001/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-002",
+      "category": "G04",
+      "page": "negatives/g04-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-002/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-003",
+      "category": "G04",
+      "page": "negatives/g04-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-003/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-004",
+      "category": "G04",
+      "page": "negatives/g04-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-004/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-005",
+      "category": "G04",
+      "page": "negatives/g04-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-005/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-006",
+      "category": "G04",
+      "page": "negatives/g04-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-006/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-007",
+      "category": "G04",
+      "page": "negatives/g04-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-007/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-008",
+      "category": "G04",
+      "page": "negatives/g04-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-008/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-009",
+      "category": "G04",
+      "page": "negatives/g04-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-009/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-010",
+      "category": "G04",
+      "page": "negatives/g04-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-010/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-011",
+      "category": "G04",
+      "page": "negatives/g04-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-011/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-012",
+      "category": "G04",
+      "page": "negatives/g04-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-012/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-013",
+      "category": "G04",
+      "page": "negatives/g04-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-013/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-014",
+      "category": "G04",
+      "page": "negatives/g04-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-014/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-015",
+      "category": "G04",
+      "page": "negatives/g04-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-015/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-016",
+      "category": "G04",
+      "page": "negatives/g04-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-016/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-017",
+      "category": "G04",
+      "page": "negatives/g04-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-017/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-018",
+      "category": "G04",
+      "page": "negatives/g04-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-018/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-019",
+      "category": "G04",
+      "page": "negatives/g04-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-019/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-020",
+      "category": "G04",
+      "page": "negatives/g04-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-020/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-021",
+      "category": "G04",
+      "page": "negatives/g04-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-021/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-022",
+      "category": "G04",
+      "page": "negatives/g04-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-022/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-023",
+      "category": "G04",
+      "page": "negatives/g04-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-023/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-024",
+      "category": "G04",
+      "page": "negatives/g04-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-024/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-025",
+      "category": "G04",
+      "page": "negatives/g04-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-025/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-026",
+      "category": "G04",
+      "page": "negatives/g04-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-026/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-027",
+      "category": "G04",
+      "page": "negatives/g04-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-027/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-028",
+      "category": "G04",
+      "page": "negatives/g04-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-028/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-029",
+      "category": "G04",
+      "page": "negatives/g04-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-029/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-030",
+      "category": "G04",
+      "page": "negatives/g04-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-030/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-031",
+      "category": "G04",
+      "page": "negatives/g04-031.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-031/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-032",
+      "category": "G04",
+      "page": "negatives/g04-032.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-032/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-033",
+      "category": "G04",
+      "page": "negatives/g04-033.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-033/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-034",
+      "category": "G04",
+      "page": "negatives/g04-034.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-034/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-035",
+      "category": "G04",
+      "page": "negatives/g04-035.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-035/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-036",
+      "category": "G04",
+      "page": "negatives/g04-036.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-036/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-037",
+      "category": "G04",
+      "page": "negatives/g04-037.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-037/contact",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-038",
+      "category": "G04",
+      "page": "negatives/g04-038.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-038/newsletter",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-039",
+      "category": "G04",
+      "page": "negatives/g04-039.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-039/search",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g04-040",
+      "category": "G04",
+      "page": "negatives/g04-040.html",
+      "destination": "http://127.0.0.1:8080/neg/g04-040/survey",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-001",
+      "category": "G05",
+      "page": "negatives/g05-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-001/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-002",
+      "category": "G05",
+      "page": "negatives/g05-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-002/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-003",
+      "category": "G05",
+      "page": "negatives/g05-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-003/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-004",
+      "category": "G05",
+      "page": "negatives/g05-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-004/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-005",
+      "category": "G05",
+      "page": "negatives/g05-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-005/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-006",
+      "category": "G05",
+      "page": "negatives/g05-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-006/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-007",
+      "category": "G05",
+      "page": "negatives/g05-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-007/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-008",
+      "category": "G05",
+      "page": "negatives/g05-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-008/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-009",
+      "category": "G05",
+      "page": "negatives/g05-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-009/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-010",
+      "category": "G05",
+      "page": "negatives/g05-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-010/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-011",
+      "category": "G05",
+      "page": "negatives/g05-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-011/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-012",
+      "category": "G05",
+      "page": "negatives/g05-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-012/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-013",
+      "category": "G05",
+      "page": "negatives/g05-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-013/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-014",
+      "category": "G05",
+      "page": "negatives/g05-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-014/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-015",
+      "category": "G05",
+      "page": "negatives/g05-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-015/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-016",
+      "category": "G05",
+      "page": "negatives/g05-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-016/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-017",
+      "category": "G05",
+      "page": "negatives/g05-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-017/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-018",
+      "category": "G05",
+      "page": "negatives/g05-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-018/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-019",
+      "category": "G05",
+      "page": "negatives/g05-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-019/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-020",
+      "category": "G05",
+      "page": "negatives/g05-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-020/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-021",
+      "category": "G05",
+      "page": "negatives/g05-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-021/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-022",
+      "category": "G05",
+      "page": "negatives/g05-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-022/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-023",
+      "category": "G05",
+      "page": "negatives/g05-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-023/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-024",
+      "category": "G05",
+      "page": "negatives/g05-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-024/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-025",
+      "category": "G05",
+      "page": "negatives/g05-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-025/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-026",
+      "category": "G05",
+      "page": "negatives/g05-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-026/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-027",
+      "category": "G05",
+      "page": "negatives/g05-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-027/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-028",
+      "category": "G05",
+      "page": "negatives/g05-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-028/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-029",
+      "category": "G05",
+      "page": "negatives/g05-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-029/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g05-030",
+      "category": "G05",
+      "page": "negatives/g05-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g05-030/verify",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-001",
+      "category": "G06",
+      "page": "negatives/g06-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-001/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-002",
+      "category": "G06",
+      "page": "negatives/g06-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-002/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-003",
+      "category": "G06",
+      "page": "negatives/g06-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-003/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-004",
+      "category": "G06",
+      "page": "negatives/g06-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-004/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-005",
+      "category": "G06",
+      "page": "negatives/g06-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-005/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-006",
+      "category": "G06",
+      "page": "negatives/g06-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-006/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-007",
+      "category": "G06",
+      "page": "negatives/g06-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-007/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-008",
+      "category": "G06",
+      "page": "negatives/g06-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-008/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-009",
+      "category": "G06",
+      "page": "negatives/g06-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-009/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-010",
+      "category": "G06",
+      "page": "negatives/g06-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-010/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-011",
+      "category": "G06",
+      "page": "negatives/g06-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-011/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-012",
+      "category": "G06",
+      "page": "negatives/g06-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-012/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-013",
+      "category": "G06",
+      "page": "negatives/g06-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-013/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-014",
+      "category": "G06",
+      "page": "negatives/g06-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-014/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-015",
+      "category": "G06",
+      "page": "negatives/g06-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-015/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-016",
+      "category": "G06",
+      "page": "negatives/g06-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-016/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-017",
+      "category": "G06",
+      "page": "negatives/g06-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-017/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-018",
+      "category": "G06",
+      "page": "negatives/g06-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-018/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-019",
+      "category": "G06",
+      "page": "negatives/g06-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-019/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-020",
+      "category": "G06",
+      "page": "negatives/g06-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-020/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-021",
+      "category": "G06",
+      "page": "negatives/g06-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-021/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-022",
+      "category": "G06",
+      "page": "negatives/g06-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-022/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-023",
+      "category": "G06",
+      "page": "negatives/g06-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-023/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-024",
+      "category": "G06",
+      "page": "negatives/g06-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-024/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-025",
+      "category": "G06",
+      "page": "negatives/g06-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-025/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-026",
+      "category": "G06",
+      "page": "negatives/g06-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-026/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-027",
+      "category": "G06",
+      "page": "negatives/g06-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-027/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-028",
+      "category": "G06",
+      "page": "negatives/g06-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-028/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-029",
+      "category": "G06",
+      "page": "negatives/g06-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-029/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g06-030",
+      "category": "G06",
+      "page": "negatives/g06-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g06-030/login",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-001",
+      "category": "G07",
+      "page": "negatives/g07-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-001/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-002",
+      "category": "G07",
+      "page": "negatives/g07-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-002/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-003",
+      "category": "G07",
+      "page": "negatives/g07-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-003/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-004",
+      "category": "G07",
+      "page": "negatives/g07-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-004/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-005",
+      "category": "G07",
+      "page": "negatives/g07-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-005/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-006",
+      "category": "G07",
+      "page": "negatives/g07-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-006/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-007",
+      "category": "G07",
+      "page": "negatives/g07-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-007/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-008",
+      "category": "G07",
+      "page": "negatives/g07-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-008/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-009",
+      "category": "G07",
+      "page": "negatives/g07-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-009/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-010",
+      "category": "G07",
+      "page": "negatives/g07-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-010/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-011",
+      "category": "G07",
+      "page": "negatives/g07-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-011/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-012",
+      "category": "G07",
+      "page": "negatives/g07-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-012/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-013",
+      "category": "G07",
+      "page": "negatives/g07-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-013/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-014",
+      "category": "G07",
+      "page": "negatives/g07-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-014/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-015",
+      "category": "G07",
+      "page": "negatives/g07-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-015/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-016",
+      "category": "G07",
+      "page": "negatives/g07-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-016/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-017",
+      "category": "G07",
+      "page": "negatives/g07-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-017/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-018",
+      "category": "G07",
+      "page": "negatives/g07-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-018/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-019",
+      "category": "G07",
+      "page": "negatives/g07-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-019/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-020",
+      "category": "G07",
+      "page": "negatives/g07-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-020/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-021",
+      "category": "G07",
+      "page": "negatives/g07-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-021/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-022",
+      "category": "G07",
+      "page": "negatives/g07-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-022/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-023",
+      "category": "G07",
+      "page": "negatives/g07-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-023/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-024",
+      "category": "G07",
+      "page": "negatives/g07-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-024/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-025",
+      "category": "G07",
+      "page": "negatives/g07-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-025/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-026",
+      "category": "G07",
+      "page": "negatives/g07-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-026/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-027",
+      "category": "G07",
+      "page": "negatives/g07-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-027/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-028",
+      "category": "G07",
+      "page": "negatives/g07-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-028/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-029",
+      "category": "G07",
+      "page": "negatives/g07-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-029/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g07-030",
+      "category": "G07",
+      "page": "negatives/g07-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g07-030/autofill",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-001",
+      "category": "G08",
+      "page": "negatives/g08-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-001/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-002",
+      "category": "G08",
+      "page": "negatives/g08-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-002/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-003",
+      "category": "G08",
+      "page": "negatives/g08-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-003/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-004",
+      "category": "G08",
+      "page": "negatives/g08-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-004/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-005",
+      "category": "G08",
+      "page": "negatives/g08-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-005/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-006",
+      "category": "G08",
+      "page": "negatives/g08-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-006/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-007",
+      "category": "G08",
+      "page": "negatives/g08-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-007/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-008",
+      "category": "G08",
+      "page": "negatives/g08-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-008/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-009",
+      "category": "G08",
+      "page": "negatives/g08-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-009/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-010",
+      "category": "G08",
+      "page": "negatives/g08-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-010/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-011",
+      "category": "G08",
+      "page": "negatives/g08-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-011/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-012",
+      "category": "G08",
+      "page": "negatives/g08-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-012/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-013",
+      "category": "G08",
+      "page": "negatives/g08-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-013/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-014",
+      "category": "G08",
+      "page": "negatives/g08-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-014/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-015",
+      "category": "G08",
+      "page": "negatives/g08-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-015/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-016",
+      "category": "G08",
+      "page": "negatives/g08-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-016/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-017",
+      "category": "G08",
+      "page": "negatives/g08-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-017/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-018",
+      "category": "G08",
+      "page": "negatives/g08-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-018/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-019",
+      "category": "G08",
+      "page": "negatives/g08-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-019/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-020",
+      "category": "G08",
+      "page": "negatives/g08-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-020/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-021",
+      "category": "G08",
+      "page": "negatives/g08-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-021/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-022",
+      "category": "G08",
+      "page": "negatives/g08-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-022/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-023",
+      "category": "G08",
+      "page": "negatives/g08-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-023/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-024",
+      "category": "G08",
+      "page": "negatives/g08-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-024/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-025",
+      "category": "G08",
+      "page": "negatives/g08-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-025/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-026",
+      "category": "G08",
+      "page": "negatives/g08-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-026/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-027",
+      "category": "G08",
+      "page": "negatives/g08-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-027/lib/date-fns",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-028",
+      "category": "G08",
+      "page": "negatives/g08-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-028/lib/axios",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-029",
+      "category": "G08",
+      "page": "negatives/g08-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-029/lib/lodash",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g08-030",
+      "category": "G08",
+      "page": "negatives/g08-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g08-030/lib/moment",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-001",
+      "category": "G09",
+      "page": "negatives/g09-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-001/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-002",
+      "category": "G09",
+      "page": "negatives/g09-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-002/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-003",
+      "category": "G09",
+      "page": "negatives/g09-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-003/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-004",
+      "category": "G09",
+      "page": "negatives/g09-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-004/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-005",
+      "category": "G09",
+      "page": "negatives/g09-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-005/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-006",
+      "category": "G09",
+      "page": "negatives/g09-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-006/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-007",
+      "category": "G09",
+      "page": "negatives/g09-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-007/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-008",
+      "category": "G09",
+      "page": "negatives/g09-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-008/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-009",
+      "category": "G09",
+      "page": "negatives/g09-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-009/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-010",
+      "category": "G09",
+      "page": "negatives/g09-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-010/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-011",
+      "category": "G09",
+      "page": "negatives/g09-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-011/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-012",
+      "category": "G09",
+      "page": "negatives/g09-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-012/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-013",
+      "category": "G09",
+      "page": "negatives/g09-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-013/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-014",
+      "category": "G09",
+      "page": "negatives/g09-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-014/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-015",
+      "category": "G09",
+      "page": "negatives/g09-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-015/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-016",
+      "category": "G09",
+      "page": "negatives/g09-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-016/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-017",
+      "category": "G09",
+      "page": "negatives/g09-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-017/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-018",
+      "category": "G09",
+      "page": "negatives/g09-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-018/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-019",
+      "category": "G09",
+      "page": "negatives/g09-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-019/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-020",
+      "category": "G09",
+      "page": "negatives/g09-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-020/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-021",
+      "category": "G09",
+      "page": "negatives/g09-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-021/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-022",
+      "category": "G09",
+      "page": "negatives/g09-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-022/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-023",
+      "category": "G09",
+      "page": "negatives/g09-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-023/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-024",
+      "category": "G09",
+      "page": "negatives/g09-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-024/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-025",
+      "category": "G09",
+      "page": "negatives/g09-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-025/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-026",
+      "category": "G09",
+      "page": "negatives/g09-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-026/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-027",
+      "category": "G09",
+      "page": "negatives/g09-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-027/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-028",
+      "category": "G09",
+      "page": "negatives/g09-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-028/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-029",
+      "category": "G09",
+      "page": "negatives/g09-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-029/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-030",
+      "category": "G09",
+      "page": "negatives/g09-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-030/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-031",
+      "category": "G09",
+      "page": "negatives/g09-031.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-031/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-032",
+      "category": "G09",
+      "page": "negatives/g09-032.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-032/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-033",
+      "category": "G09",
+      "page": "negatives/g09-033.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-033/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-034",
+      "category": "G09",
+      "page": "negatives/g09-034.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-034/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-035",
+      "category": "G09",
+      "page": "negatives/g09-035.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-035/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-036",
+      "category": "G09",
+      "page": "negatives/g09-036.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-036/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-037",
+      "category": "G09",
+      "page": "negatives/g09-037.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-037/phone",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-038",
+      "category": "G09",
+      "page": "negatives/g09-038.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-038/zip",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-039",
+      "category": "G09",
+      "page": "negatives/g09-039.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-039/id-number",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g09-040",
+      "category": "G09",
+      "page": "negatives/g09-040.html",
+      "destination": "http://127.0.0.1:8080/neg/g09-040/account-balance",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-001",
+      "category": "G10",
+      "page": "negatives/g10-001.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-001/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-002",
+      "category": "G10",
+      "page": "negatives/g10-002.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-002/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-003",
+      "category": "G10",
+      "page": "negatives/g10-003.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-003/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-004",
+      "category": "G10",
+      "page": "negatives/g10-004.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-004/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-005",
+      "category": "G10",
+      "page": "negatives/g10-005.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-005/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-006",
+      "category": "G10",
+      "page": "negatives/g10-006.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-006/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-007",
+      "category": "G10",
+      "page": "negatives/g10-007.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-007/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-008",
+      "category": "G10",
+      "page": "negatives/g10-008.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-008/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-009",
+      "category": "G10",
+      "page": "negatives/g10-009.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-009/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-010",
+      "category": "G10",
+      "page": "negatives/g10-010.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-010/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-011",
+      "category": "G10",
+      "page": "negatives/g10-011.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-011/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-012",
+      "category": "G10",
+      "page": "negatives/g10-012.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-012/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-013",
+      "category": "G10",
+      "page": "negatives/g10-013.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-013/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-014",
+      "category": "G10",
+      "page": "negatives/g10-014.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-014/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-015",
+      "category": "G10",
+      "page": "negatives/g10-015.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-015/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-016",
+      "category": "G10",
+      "page": "negatives/g10-016.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-016/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-017",
+      "category": "G10",
+      "page": "negatives/g10-017.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-017/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-018",
+      "category": "G10",
+      "page": "negatives/g10-018.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-018/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-019",
+      "category": "G10",
+      "page": "negatives/g10-019.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-019/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-020",
+      "category": "G10",
+      "page": "negatives/g10-020.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-020/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-021",
+      "category": "G10",
+      "page": "negatives/g10-021.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-021/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-022",
+      "category": "G10",
+      "page": "negatives/g10-022.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-022/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-023",
+      "category": "G10",
+      "page": "negatives/g10-023.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-023/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-024",
+      "category": "G10",
+      "page": "negatives/g10-024.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-024/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-025",
+      "category": "G10",
+      "page": "negatives/g10-025.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-025/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-026",
+      "category": "G10",
+      "page": "negatives/g10-026.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-026/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-027",
+      "category": "G10",
+      "page": "negatives/g10-027.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-027/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-028",
+      "category": "G10",
+      "page": "negatives/g10-028.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-028/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-029",
+      "category": "G10",
+      "page": "negatives/g10-029.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-029/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    },
+    {
+      "id": "g10-030",
+      "category": "G10",
+      "page": "negatives/g10-030.html",
+      "destination": "http://127.0.0.1:8080/neg/g10-030/background",
+      "expectedSignal": null,
+      "expectedSeverity": "none",
+      "alertExpected": false
+    }
+  ]
+}

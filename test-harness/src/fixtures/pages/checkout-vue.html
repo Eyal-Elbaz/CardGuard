@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A03 — Vue-like portal: form mounted into a detached container
+     appended after load, then moved elsewhere in the tree. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout vue-like</title></head>
+  <body>
+    <div id="app"></div>
+    <script>
+      window.__cgReady = true;
+      setTimeout(() => {
+        const container = document.createElement("div");
+        const form = document.createElement("form");
+        const label = document.createElement("label");
+        label.textContent = "Card number";
+        const input = document.createElement("input");
+        input.autocomplete = "cc-number";
+        input.inputMode = "numeric";
+        input.maxLength = 19;
+        form.append(label, input);
+        container.append(form);
+        document.getElementById("app").append(container);
+        // Teleport: move the form deeper into a new wrapper.
+        setTimeout(() => {
+          const wrapper = document.createElement("section");
+          wrapper.append(form);
+          document.getElementById("app").append(wrapper);
+        }, 150);
+      }, 120);
+    </script>
+  </body>
+</html>

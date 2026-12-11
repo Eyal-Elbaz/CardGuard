@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g03-001 (G03). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g03-001/errors/sentry. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Error reporting sentry 0</title></head>
+<body>
+<script>
+  try { JSON.parse("{oops0"); } catch (error) {
+    void fetch("http://127.0.0.1:8080/neg/g03-001/errors/sentry", {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ vendor: "sentry", message: String(error).slice(0, 80) })
+    });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

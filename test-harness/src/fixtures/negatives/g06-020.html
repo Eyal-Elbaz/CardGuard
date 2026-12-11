@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g06-020 (G06). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g06-020/login. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Login 19</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g06-020/login" method="post">
+  <label for="user19">Username</label>
+  <input id="user19" autocomplete="username" value="user19" />
+  <label for="pass19">Password</label>
+  <input id="pass19" type="password" autocomplete="current-password" value="pw-19-not-a-pan" />
+  <button type="submit">Sign in</button>
+</form>
+<script>
+  document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    void fetch("http://127.0.0.1:8080/neg/g06-020/login", {
+      method: "POST",
+      mode: "no-cors",
+      body: "user=user19",
+    });
+  });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

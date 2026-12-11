@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A05 — nested open shadow roots containing the payment field. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout shadow</title></head>
+  <body>
+    <div id="outer-host"></div>
+    <script>
+      window.__cgReady = true;
+      const outer = document
+        .getElementById("outer-host")
+        .attachShadow({ mode: "open" });
+      const middleHost = document.createElement("div");
+      outer.append(middleHost);
+      const middle = middleHost.attachShadow({ mode: "open" });
+      setTimeout(() => {
+        const label = document.createElement("label");
+        label.textContent = "Card number";
+        const input = document.createElement("input");
+        input.autocomplete = "cc-number";
+        input.inputMode = "numeric";
+        input.maxLength = 19;
+        label.append(input);
+        middle.append(label);
+      }, 150);
+    </script>
+  </body>
+</html>
