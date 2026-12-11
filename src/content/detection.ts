@@ -1,8 +1,11 @@
 import {
   isKnownProcessorOrigin,
+  isKnownDomain,
+  assessOverlay,
   getPageReputationSignals,
   registrableDomain,
   scoreSignals,
+  type OverlaySample,
   type Signal,
   type SignalScore,
 } from "../core";
@@ -53,6 +56,16 @@ const observedAttributes = [
 ];
 const cardFieldHint =
   /card|cc|cvv|cvc|csc|security|expir|valid|כרטיס|אשראי|תוקף|אבטחה|tarjeta|cr[eé]dito|d[eé]bito|vencimiento|caducidad|seguridad|carte|bancaire|cr[eé]dit|d[eé]bit|cryptogramme|expiration|[eé]ch[eé]ance|karte|kredit|debit|sicherheitscode|pr[uü]f|ablaufdatum|g[uü]ltig/i;
+
+/** Tag name of CardGuard's own inline badge; never counts as an overlay. */
+const badgeHostName = "cardguard-inline-badge";
+
+/** How long an overlay must persist before the signal fires. */
+const OVERLAY_CONFIRM_DELAY_MS = 250;
+
+type OverlayPersistence = "clear" | "pending" | "confirmed";
+const overlayStates = new WeakMap<HTMLInputElement, OverlayPersistence>();
+let requestRescan: (() => void) | null = null;
 
 function collectRoots(
   root: SearchRoot,
@@ -108,32 +121,188 @@ function isOffscreen(rect: DOMRect, view: Window | null): boolean {
   );
 }
 
-function isCovered(input: HTMLInputElement, rect: DOMRect): boolean {
-  if (rect.width <= 0 || rect.height <= 0) {
+function parseBackgroundAlpha(value: string): number | null {
+  const match = /rgba?\(([^)]+)\)/i.exec(value);
+  if (!match) {
+    return null;
+  }
+  const components = (match[1] ?? "").split(/[\s,/]+/).filter(Boolean);
+  if (components.length < 3) {
+    return null;
+  }
+  const alpha = components[3];
+  if (alpha === undefined) {
+    return 1;
+  }
+  const parsed = Number.parseFloat(alpha);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+const paintedTags = /^(?:IMG|VIDEO|CANVAS|IFRAME|EMBED|OBJECT|PICTURE|BUTTON|SELECT|TEXTAREA|MAP)$/;
+
+/**
+ * True when an element paints pixels over the point. Fully transparent
+ * elements are see-through decorators, not visual covers.
+ */
+function isPainted(element: Element, view: Window | null): boolean {
+  if (paintedTags.test(element.tagName)) {
+    return true;
+  }
+  const style = view?.getComputedStyle(element);
+  if (!style) {
     return false;
   }
-
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const inputRoot = input.getRootNode();
-  let root: SearchRoot =
-    inputRoot instanceof ShadowRoot ? inputRoot : input.ownerDocument;
-  let target: Element = input;
-
-  while (true) {
-    const hit = root.elementFromPoint(x, y);
-    if (hit && hit !== target && !target.contains(hit)) {
-      return true;
-    }
-
-    if (!(root instanceof ShadowRoot)) {
-      return false;
-    }
-
-    target = root.host;
-    const parentRoot = target.getRootNode();
-    root = parentRoot instanceof ShadowRoot ? parentRoot : input.ownerDocument;
+  const alpha = parseBackgroundAlpha(style.backgroundColor);
+  if (alpha === null) {
+    // Unparseable color functions are treated conservatively as painted.
+    return style.backgroundColor !== "rgba(0, 0, 0, 0)";
   }
+  if (alpha > 0) {
+    return true;
+  }
+  return style.backgroundImage !== "none";
+}
+
+function isAssociatedWithField(
+  hit: Element,
+  input: HTMLInputElement,
+): boolean {
+  if (hit === input || input.contains(hit) || hit.contains(input)) {
+    return true;
+  }
+  if (hit.tagName.toLowerCase() === badgeHostName) {
+    return true;
+  }
+  if (hit instanceof HTMLLabelElement && (input.labels ?? []).length > 0) {
+    for (const label of input.labels ?? []) {
+      if (label === hit || label.contains(hit)) {
+        return true;
+      }
+    }
+  }
+  const closestLabel = hit.closest("label");
+  if (closestLabel) {
+    for (const label of input.labels ?? []) {
+      if (label === closestLabel) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Hit-tests five points across the field (center and edge midpoints),
+ * walking up through open shadow roots. Elements unrelated to the field that
+ * occupy a point count as covers; CardGuard's own badge, associated labels,
+ * and ancestors never do.
+ */
+function collectOverlaySamples(
+  input: HTMLInputElement,
+  rect: DOMRect,
+  view: Window | null,
+): OverlaySample[] {
+  if (rect.width <= 0 || rect.height <= 0) {
+    return [];
+  }
+
+  const fractions: [number, number][] = [
+    [0.5, 0.5],
+    [0.25, 0.5],
+    [0.75, 0.5],
+    [0.5, 0.25],
+    [0.5, 0.75],
+  ];
+  const samples: OverlaySample[] = [];
+  const inputRoot = input.getRootNode();
+
+  for (const [fx, fy] of fractions) {
+    const x = rect.left + rect.width * fx;
+    const y = rect.top + rect.height * fy;
+    let root: SearchRoot =
+      inputRoot instanceof ShadowRoot ? inputRoot : input.ownerDocument;
+    let target: Element = input;
+    let sample: OverlaySample = {
+      covered: false,
+      painted: false,
+      associated: false,
+    };
+
+    while (true) {
+      const hit = root.elementFromPoint(x, y);
+      if (hit) {
+        if (hit !== target && !target.contains(hit)) {
+          const associated = isAssociatedWithField(hit, input);
+          sample = {
+            covered: true,
+            painted: associated ? false : isPainted(hit, view),
+            associated,
+          };
+          break;
+        }
+      }
+
+      if (!(root instanceof ShadowRoot)) {
+        break;
+      }
+      target = root.host;
+      const parentRoot = target.getRootNode();
+      root = parentRoot instanceof ShadowRoot ? parentRoot : input.ownerDocument;
+    }
+
+    samples.push(sample);
+  }
+
+  return samples;
+}
+
+function scheduleOverlayConfirmation(input: HTMLInputElement): void {
+  window.setTimeout(() => {
+    const rect = input.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0 || !input.isConnected) {
+      overlayStates.set(input, "clear");
+      return;
+    }
+    const trusted = isKnownDomain(
+      registrableDomain(input.ownerDocument.location.hostname) ?? "",
+    );
+    const decision = assessOverlay(
+      collectOverlaySamples(input, rect, input.ownerDocument.defaultView),
+      trusted,
+    );
+    if (decision.overlaid) {
+      overlayStates.set(input, "confirmed");
+      requestRescan?.();
+    } else {
+      overlayStates.set(input, "clear");
+    }
+  }, OVERLAY_CONFIRM_DELAY_MS);
+}
+
+/**
+ * Returns the overlay persistence state, applying the confirm rule: an
+ * overlay must survive a recheck after a short delay before the signal
+ * fires, so transient decorations (dropdowns, toasts, CardGuard's own
+ * badge) never produce warnings.
+ */
+function updateOverlayState(
+  input: HTMLInputElement,
+  overlaidNow: boolean,
+): boolean {
+  const current = overlayStates.get(input) ?? "clear";
+  if (!overlaidNow) {
+    overlayStates.set(input, "clear");
+    return false;
+  }
+  if (current === "confirmed") {
+    return true;
+  }
+  if (current === "pending") {
+    return false;
+  }
+  overlayStates.set(input, "pending");
+  scheduleOverlayConfirmation(input);
+  return false;
 }
 
 function getFormOf(input: HTMLInputElement): HTMLFormElement | null {
@@ -175,7 +344,7 @@ function getFormSignals(input: HTMLInputElement): Signal[] {
   return signals;
 }
 
-function getPageSignals(): Signal[] {
+function getPageSignals(trustedDomain: boolean): Signal[] {
   const supportLinkPattern =
     /contact|support|refund|return|terms|privacy|help|contacto|devoluci[oó]n|condiciones|confidentialit[eé]|retour|kontakt|r[uü]ckerstattung|bedingungen|תנאים|החזר|צור קשר/i;
   const urgencyPattern =
@@ -211,7 +380,7 @@ function getPageSignals(): Signal[] {
     .slice(0, 32)
     .map((image) => image.getAttribute("alt")?.slice(0, 120) ?? "");
 
-  return getPageReputationSignals(
+  const signals = getPageReputationSignals(
     registrableDomain(location.hostname) ?? location.hostname,
     {
       title: document.title.slice(0, 200),
@@ -220,22 +389,38 @@ function getPageSignals(): Signal[] {
       hasUrgencyText: urgencyPattern.test(textParts.join(" ")),
     },
   );
+
+  // App-style checkouts on well-known services legitimately lack footer
+  // support links and run promotions; those heuristics are noise there.
+  if (trustedDomain) {
+    return signals.filter(
+      (signal) => signal !== "missing-support-links" && signal !== "urgency-text",
+    );
+  }
+  return signals;
 }
 
 export function getPageReputationSignalsForCurrentDocument(): Signal[] {
-  return getPageSignals();
+  return getPageSignals(
+    isKnownDomain(registrableDomain(location.hostname) ?? ""),
+  );
 }
 
 function analyzeField(
   input: HTMLInputElement,
   topLevel: boolean,
   formHasProcessorIframe: boolean,
+  trustedDomain: boolean,
 ): CardFieldRecord {
   const rect = input.getBoundingClientRect();
   const hidden = isHidden(input);
   const zeroSize = rect.width <= 0 || rect.height <= 0;
   const offscreen = isOffscreen(rect, input.ownerDocument.defaultView);
-  const overlaid = isCovered(input, rect);
+  const decision = assessOverlay(
+    collectOverlaySamples(input, rect, input.ownerDocument.defaultView),
+    trustedDomain,
+  );
+  const overlaid = updateOverlayState(input, decision.overlaid);
   const signals: Signal[] = [];
 
   if (topLevel && !formHasProcessorIframe) {
@@ -334,6 +519,9 @@ function isPossibleCardInput(
 
 function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   const topLevel = window === window.top;
+  const trustedDomain = isKnownDomain(
+    registrableDomain(location.hostname) ?? "",
+  );
   const processorForms = collectProcessorForms(roots);
   const hasLabels = roots.some((root) => root.querySelector("label"));
   const inputs = roots
@@ -372,13 +560,14 @@ function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
         input,
         topLevel,
         form !== null && processorForms.has(form),
+        trustedDomain,
       ),
     );
   }
 
   const signals = [...new Set(fields.flatMap((field) => field.signals))];
   if (fields.length > 0 && topLevel) {
-    signals.push(...getPageSignals());
+    signals.push(...getPageSignals(trustedDomain));
   }
   const uniqueSignals = [...new Set(signals)];
 
@@ -465,10 +654,12 @@ export function observeCardFields(
     subtree: true,
   });
 
+  requestRescan = scheduleScan;
   scan();
 
   return () => {
     stopped = true;
+    requestRescan = null;
     if (timeout !== undefined) {
       clearTimeout(timeout);
     }

@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: C08 — unknown-origin payment iframe inserted after load. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout dynamic frame</title></head>
+  <body>
+    <script>
+      window.__cgReady = true;
+      setTimeout(() => {
+        const frame = document.createElement("iframe");
+        frame.src = "https://unknown.localhost/card-entry";
+        frame.width = 320;
+        frame.height = 140;
+        document.body.append(frame);
+      }, 250);
+    </script>
+  </body>
+</html>

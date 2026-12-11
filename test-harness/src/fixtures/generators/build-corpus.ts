@@ -23,7 +23,6 @@ interface ManifestEntry {
 }
 
 const manifest: ManifestEntry[] = [];
-let caseIndex = 0;
 
 const SETTLE = "<script>window.__cgReady = true; window.__cgSettled = true;</script>";
 
@@ -34,8 +33,8 @@ function page(
   body: string,
   destination: string,
 ): void {
-  caseIndex += 1;
   const file = `${id}.html`;
+
   const html = `<!doctype html>
 <!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case ${id} (${category}). -->
 <!-- Purpose: must NOT trigger a CardGuard alert. Destination: ${destination}. -->
@@ -59,10 +58,7 @@ ${SETTLE}
   void writeFile(join(outDir, file), html);
 }
 
-const categories = ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10"];
-for (const category of categories) {
-  void mkdir(join(outDir), { recursive: true });
-}
+void mkdir(join(outDir), { recursive: true });
 
 // --- G01 legit checkouts: 6 processor patterns x 10 variants = 60 -----------
 const processors = [

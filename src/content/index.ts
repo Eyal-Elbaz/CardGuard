@@ -38,6 +38,7 @@ const signals = new Set<string>([
   "blocklisted-domain",
   "safe-browsing-match",
   "denylisted-domain",
+  "dns-anomaly",
   "missing-support-links",
   "urgency-text",
 ]);

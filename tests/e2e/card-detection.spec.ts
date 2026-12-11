@@ -244,6 +244,25 @@ test("drops DOM signals after the card fields are removed", async () => {
   await page.close();
 });
 
+test("does not flag decorative UI on a trusted domain (regression: app-style checkout FPs)", async () => {
+  const page = await context.newPage();
+  // Served locally but on a host whose registrable domain is in the bundled
+  // trusted-domain DB (namecheap.com — chosen because Chromium does not
+  // HSTS-preload it, so plain http works locally), reproducing app-style
+  // checkout layouts like chatgpt.com's checkout.
+  await page.goto("http://checkout.namecheap.com:4173/fixtures/trusted-domain-decorations.html");
+
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBe(1);
+  const scan = await latestScan(page);
+  expect(scan?.fields[0]?.overlaid).toBe(false);
+  expect(scan?.signals).not.toContain("overlaid-card-field");
+  expect(scan?.signals).not.toContain("missing-support-links");
+  expect(scan?.signals).not.toContain("urgency-text");
+  await page.close();
+});
+
 test("flags hidden and covered fields and observes late fields in open shadow roots", async () => {
   const page = await context.newPage();
   await openFixture(page, "overlay-trick.html");
@@ -251,6 +270,13 @@ test("flags hidden and covered fields and observes late fields in open shadow ro
   await expect
     .poll(async () => (await latestScan(page))?.fields.length)
     .toBe(4);
+  // Persistent overlays are confirmed after a short recheck delay; transient
+  // decorations must never flag. Poll for the confirmed state.
+  await expect
+    .poll(async () => (await latestScan(page))?.fields[0]?.overlaid, {
+      timeout: 5_000,
+    })
+    .toBe(true);
   const scan = await latestScan(page);
 
   expect(scan?.fields[0]).toMatchObject({ overlaid: true });
