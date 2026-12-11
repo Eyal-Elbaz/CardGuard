@@ -4,3 +4,8 @@ coverage/
 playwright-report/
 test-results/
 .DS_Store
+test-harness/node_modules/
+test-harness/reports/*
+!test-harness/reports/.gitkeep
+test-harness/test-results/
+test-harness/playwright/
