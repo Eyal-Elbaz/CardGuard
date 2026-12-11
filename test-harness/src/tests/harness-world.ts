@@ -24,6 +24,11 @@ export function getWorld(): Promise<World> {
   return worldPromise;
 }
 
+/** Drops the cached session so the next getWorld() relaunches the extension. */
+export function resetWorld(): void {
+  worldPromise = null;
+}
+
 async function launchSession(): Promise<ExtensionSession> {
   const { launchWithExtension } = await import("../extension-loader");
   const session = await launchWithExtension(

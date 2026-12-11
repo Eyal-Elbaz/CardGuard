@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAlert, expectNoAlert, latencyMs } from "../assertions/risk-score";
 import { fixtureUrl, getWorld, resetHarness } from "./harness-world";
-import { PAN_MC, PAN_VISA, PAN_VISA_ALT } from "./helpers";
+import { PAN_MC, PAN_VISA } from "./helpers";
 
 /**
  * True-positive-rate suite. Every case declares its expectation; a case is
@@ -87,6 +87,7 @@ async function runCase(
   const typed = entries.filter((candidate) => candidate.ruleId === testCase.ruleId);
   const best = typed[typed.length - 1];
   const latency = latencyMs(interactionTs, best ?? entry);
+  test.info().annotations.push({ type: "latencyMs", description: String(latency) });
 
   await page.close();
   return latency;

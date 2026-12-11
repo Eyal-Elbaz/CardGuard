@@ -128,6 +128,7 @@ function sendSignals(
   signalList: readonly Signal[],
   kind: MessageKind,
   hasCardField = false,
+  destination?: string,
 ): void {
   if (signalList.length === 0 && !hasCardField) {
     return;
@@ -139,6 +140,7 @@ function sendSignals(
         kind,
         signals: [...new Set(signalList)],
         hasCardField,
+        ...(destination === undefined ? {} : { destination }),
       },
       () => {
         if (chrome.runtime.lastError) {
@@ -171,9 +173,14 @@ function handleHookReport(event: Event): void {
   }
 
   if (report.typedMatch) {
-    sendSignals(["typed-card-egress"], "network");
+    sendSignals(["typed-card-egress"], "network", false, report.destinationOrigin);
   } else if (report.cardLike || report.scriptAssignedMatch) {
-    sendSignals(["cross-origin-card-payload"], "network");
+    sendSignals(
+      ["cross-origin-card-payload"],
+      "network",
+      false,
+      report.destinationOrigin,
+    );
   }
 }
 

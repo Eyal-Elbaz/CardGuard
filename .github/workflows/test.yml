@@ -1,0 +1,122 @@
+name: Detection harness
+
+on:
+  push:
+    branches: [test/real-world-suite, ml/predictive-pipeline]
+  pull_request:
+  schedule:
+    # Weekly full run (full TPR, 350-case FPR, perf, chaos, evasion).
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+
+  typecheck-lint-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-builds
+          path: dist/
+
+  instrumentation-absence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build release bundle
+        run: bun run build
+      - name: Assert zero test instrumentation in release build
+        run: |
+          if grep -rn "__CARDGUARD_TEST__\|\[CARDGUARD_TEST\]" dist/ ; then
+            echo "::error::Release build contains test instrumentation"
+            exit 1
+          fi
+          echo "Release build clean: no CARDGUARD_TEST markers."
+
+  chromium-integration:
+    runs-on: ubuntu-latest
+    needs: [unit, typecheck-lint-build, instrumentation-absence]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - name: Build test bundle (log bridge enabled)
+        run: bun run build:test
+      - name: PR-path integration suite (TPR + FPR smoke)
+        run: cd test-harness && bun run e2e:pr
+      - name: Aggregate reports
+        run: cd test-harness && bun run report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-reports-pr
+          path: |
+            test-harness/reports/results.json
+            test-harness/reports/report.html
+            test-harness/reports/perf.json
+
+  firefox-smoke:
+    runs-on: ubuntu-latest
+    needs: [typecheck-lint-build]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build Firefox bundle
+        run: bun run build
+      - name: web-ext lint Firefox build
+        run: |
+          cd /tmp && bunx web-ext lint --source-dir $GITHUB_WORKSPACE/dist/firefox
+      # Playwright cannot load unpacked extensions in Firefox (Chromium-only).
+      # Real Firefox extension behavior is validated manually; see
+      # docs/TESTING.md "Firefox" and KNOWN_GAPS.md.
+
+  full-suite:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run build:test
+      - name: Full harness run (all TPR, 350-case FPR, state, frames, perf, resilience, evasion)
+        run: cd test-harness && bun run e2e
+      - name: Aggregate reports
+        run: cd test-harness && bun run report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harness-reports-full
+          path: |
+            test-harness/reports/results.json
+            test-harness/reports/report.html
+            test-harness/reports/perf.json
