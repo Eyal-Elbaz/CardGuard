@@ -175,6 +175,75 @@ test("flags a card field inside an untrusted iframe", async () => {
   await page.close();
 });
 
+test("suppresses top-level-card-field only for the form hosting a processor frame", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "processor-plus-field.html");
+
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBe(2);
+  const scan = await latestScan(page);
+  // DOM order: the field next to the processor frame, then the unrelated one.
+  const [processorFormField, unrelatedField] = scan?.fields ?? [];
+
+  expect(processorFormField?.signals).not.toContain("top-level-card-field");
+  expect(unrelatedField?.signals).toContain("top-level-card-field");
+  await page.close();
+});
+
+test("flags a card field in an iframe inserted after page load", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "dynamic-iframe.html");
+
+  await expect
+    .poll(() =>
+      page
+        .frames()
+        .some((frame) =>
+          frame.url().startsWith("https://attacker.other.test/"),
+        ),
+    )
+    .toBe(true);
+  const dynamicFrame = page
+    .frames()
+    .find((frame) => frame.url().startsWith("https://attacker.other.test/"));
+  if (!dynamicFrame) {
+    throw new Error("Dynamic iframe did not load");
+  }
+
+  await expect
+    .poll(async () =>
+      dynamicFrame.evaluate(
+        () => window.__cardGuardScans.at(-1)?.signals ?? [],
+      ),
+    )
+    .toContain("untrusted-iframe-origin");
+  await page.close();
+});
+
+test("drops DOM signals after the card fields are removed", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "plain-top-level.html");
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBeGreaterThan(0);
+
+  await page.evaluate(() => {
+    for (const input of Array.from(document.querySelectorAll("input"))) {
+      input.closest("form")?.remove();
+      input.remove();
+    }
+  });
+
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBe(0);
+  await expect
+    .poll(async () => (await latestScan(page))?.signals)
+    .toEqual([]);
+  await page.close();
+});
+
 test("flags hidden and covered fields and observes late fields in open shadow roots", async () => {
   const page = await context.newPage();
   await openFixture(page, "overlay-trick.html");

@@ -149,6 +149,34 @@ test("reports typed card matches sent by sendBeacon", async () => {
   await page.close();
 });
 
+test("reports typed card matches sent by XHR", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "xhr");
+  const cardNumber = makeLuhnNumber("4", 16);
+  await page.locator("#card").fill(cardNumber);
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expectTypedEgress(page, "xhr", "blur", cardNumber);
+  await page.close();
+});
+
+test("skips oversized binary uploads instead of inspecting them", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "large-upload");
+  await page.getByRole("button", { name: "Upload" }).click();
+  await page.waitForTimeout(1_000);
+
+  expect(await page.evaluate(() => window.__cardGuardReports)).toEqual([]);
+  expect(
+    await page.evaluate(() =>
+      window.__cardGuardScores.some((update) =>
+        update.reasons.includes("cross-origin-card-payload"),
+      ),
+    ),
+  ).toBe(false);
+  await page.close();
+});
+
 test("reports typed card matches sent by a new Image pixel", async () => {
   const page = await context.newPage();
   await openFixture(page, "image");

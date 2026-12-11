@@ -1,10 +1,13 @@
 import {
   normalizeSettings,
   registrableDomain,
-  scoreSignalsWithThresholds,
-  thresholdsForSensitivity,
+  scoreSignalsForSensitivity,
   type Signal,
 } from "../core";
+import {
+  isValidTabState,
+  visibleSignals,
+} from "../background/tab-state";
 
 const settingsKey = "cardguard-settings";
 const signalNames = new Set<Signal>([
@@ -45,10 +48,6 @@ const signalDescriptions: Record<Signal, string> = {
   "missing-support-links": "No contact, refund, or terms link found",
   "urgency-text": "Urgent or countdown-style wording found",
 };
-
-interface StoredTabState {
-  signals?: unknown;
-}
 
 let activeTabId: number | null = null;
 let activeDomain: string | null = null;
@@ -96,25 +95,20 @@ function storageSet(
 }
 
 function signalsFromStored(value: unknown): Signal[] {
-  const stored = value as StoredTabState | undefined;
-  return Array.isArray(stored?.signals)
-    ? [
-        ...new Set(
-          stored.signals.filter(
-            (signal): signal is Signal =>
-              typeof signal === "string" && signalNames.has(signal as Signal),
-          ),
-        ),
-      ]
-    : [];
+  if (!isValidTabState(value)) {
+    return [];
+  }
+  return visibleSignals(value, currentSettings, activeDomain).filter(
+    (signal) => signalNames.has(signal),
+  );
 }
 
 function render(): void {
   const score =
     currentSignals.length > 0
-      ? scoreSignalsWithThresholds(
+      ? scoreSignalsForSensitivity(
           currentSignals,
-          thresholdsForSensitivity(currentSettings.sensitivity),
+          currentSettings.sensitivity,
         )
       : null;
   element("summary-card").dataset.level = score ? score.level : "idle";
@@ -213,7 +207,7 @@ element<HTMLButtonElement>("report").addEventListener("click", () => {
   if (!activeDomain) {
     return;
   }
-  const issue = new URL("https://github.com/Eyal81/CardGuard/issues/new");
+  const issue = new URL("https://github.com/Eyal-Elbaz/CardGuard/issues/new");
   issue.searchParams.set("title", `False positive: ${activeDomain}`);
   issue.searchParams.set(
     "body",

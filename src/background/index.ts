@@ -4,25 +4,37 @@ import {
   looksLikeCardNumber,
   normalizeSettings,
   registrableDomain,
+  scoreSignalsForSensitivity,
   type Signal,
   type SignalScore,
   type CardGuardSettings,
 } from "../core";
-import { mergeSignals } from "./merge";
+import {
+  applyDomSnapshot,
+  applyNetworkObservation,
+  applyReputation,
+  clearFrame,
+  emptyTabState,
+  isValidTabState,
+  tabStateSignals,
+  visibleSignals,
+  type TabState,
+} from "./tab-state";
 import {
   collectReputationSignals,
   type DomainAgeCache,
   type SafeBrowsingCache,
 } from "./reputation";
 
-interface StoredTabState {
-  signals: Signal[];
-}
-
 interface ContentSignalMessage {
   type: "CARDGUARD_SIGNALS";
+  kind: "dom" | "network";
   signals: unknown;
   hasCardField?: unknown;
+}
+
+interface FrameDetachedMessage {
+  type: "CARDGUARD_FRAME_DETACHED";
 }
 
 const settingsKey = "cardguard-settings";
@@ -48,12 +60,22 @@ const signalValues: readonly Signal[] = [
 const signalSet = new Set<string>(signalValues);
 const tabQueues = new Map<number, Promise<void>>();
 
+/**
+ * Upper bound on request-body bytes inspected per webRequest event. Larger
+ * uploads are only searched within their first bytes; nothing is stored.
+ */
+const MAX_WEBREQUEST_BODY_BYTES = 65_536;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
 function isSignal(value: unknown): value is Signal {
   return typeof value === "string" && signalSet.has(value);
+}
+
+function isMessageKind(value: unknown): value is "dom" | "network" {
+  return value === "dom" || value === "network";
 }
 
 function normalizeSignals(value: unknown): Signal[] {
@@ -73,7 +95,7 @@ function sessionGet(key: string): Promise<unknown> {
   });
 }
 
-function sessionSet(key: string, value: StoredTabState): Promise<void> {
+function sessionSet(key: string, value: TabState): Promise<void> {
   return new Promise((resolve, reject) => {
     chrome.storage.session.set({ [key]: value }, () => {
       const error = chrome.runtime.lastError;
@@ -206,7 +228,49 @@ function queueTabOperation<T>(
   return current;
 }
 
-async function setBadge(tabId: number, score: SignalScore): Promise<void> {
+async function readTabState(tabId: number): Promise<TabState> {
+  const stored = await sessionGet(stateKey(tabId));
+  return isValidTabState(stored) ? stored : emptyTabState();
+}
+
+async function writeTabState(
+  tabId: number,
+  state: TabState,
+  settings: CardGuardSettings,
+  pageUrl: string | undefined,
+): Promise<void> {
+  const score = visibleScore(tabId, state, settings, pageUrl);
+  if (tabStateSignals(state).length === 0) {
+    await sessionRemove(stateKey(tabId));
+  } else {
+    await sessionSet(stateKey(tabId), state);
+  }
+  await setBadge(tabId, score);
+  await pushScore(tabId, score);
+}
+
+/**
+ * Settings act as a filter over stored evidence at scoring time, so toggling a
+ * lookup or heuristic recalculates assessments without losing the underlying
+ * observations.
+ */
+function visibleScore(
+  tabId: number,
+  state: TabState,
+  settings: CardGuardSettings,
+  pageUrl: string | undefined,
+): SignalScore {
+  const domain = getRegistrableDomain(pageUrl);
+  if (domain && settings.allowlist.includes(domain)) {
+    return { score: 0, level: "ok", reasons: [] };
+  }
+  return scoreSignalsForSensitivity(
+    visibleSignals(state, settings, domain),
+    settings.sensitivity,
+  );
+}
+
+function setBadge(tabId: number, score: SignalScore): Promise<void> {
   const color =
     score.level === "danger"
       ? "#c62828"
@@ -215,11 +279,12 @@ async function setBadge(tabId: number, score: SignalScore): Promise<void> {
         : "#2e7d32";
   const text = score.score === 0 ? "0" : String(score.score).slice(0, 3);
 
-  await withCallback((callback) =>
+  return withCallback((callback) =>
     chrome.action.setBadgeBackgroundColor({ tabId, color }, callback),
-  );
-  await withCallback((callback) =>
-    chrome.action.setBadgeText({ tabId, text }, callback),
+  ).then(() =>
+    withCallback((callback) =>
+      chrome.action.setBadgeText({ tabId, text }, callback),
+    ),
   );
 }
 
@@ -233,28 +298,6 @@ function pushScore(tabId: number, score: SignalScore): Promise<void> {
         resolve();
       },
     );
-  });
-}
-
-async function updateTabSignals(
-  tabId: number,
-  incoming: readonly Signal[],
-  settings: CardGuardSettings,
-): Promise<SignalScore> {
-  return queueTabOperation(tabId, async () => {
-    const stored = await sessionGet(stateKey(tabId));
-    const previousSignals = isRecord(stored)
-      ? normalizeSignals(stored.signals)
-      : [];
-    const merged = mergeSignals(
-      previousSignals,
-      incoming,
-      settings.sensitivity,
-    );
-    await sessionSet(stateKey(tabId), { signals: merged.signals });
-    await setBadge(tabId, merged.score);
-    await pushScore(tabId, merged.score);
-    return merged.score;
   });
 }
 
@@ -305,7 +348,9 @@ function requestHasCardLikePayload(
   }
 
   const inspect = (payload: string): boolean =>
-    extractCandidates(payload).some(looksLikeCardNumber);
+    extractCandidates(payload.slice(0, MAX_WEBREQUEST_BODY_BYTES)).some(
+      looksLikeCardNumber,
+    );
 
   for (const values of Object.values(body.formData ?? {})) {
     const entries = Array.isArray(values) ? values : [values];
@@ -316,7 +361,9 @@ function requestHasCardLikePayload(
 
   for (const entry of body.raw ?? []) {
     if (entry.bytes) {
-      const decoded = new TextDecoder().decode(entry.bytes);
+      const decoded = new TextDecoder().decode(
+        entry.bytes.slice(0, MAX_WEBREQUEST_BODY_BYTES),
+      );
       if (inspect(decoded)) {
         return true;
       }
@@ -337,84 +384,17 @@ function getRegistrableDomain(value: string | undefined): string | null {
   }
 }
 
-function filterPageSignals(
-  signals: readonly Signal[],
-  settings: CardGuardSettings,
-): Signal[] {
-  return signals.filter((signal) => {
-    if (
-      !settings.lookalikeEnabled &&
-      ["lookalike-domain", "brand-domain-mismatch"].includes(signal)
-    ) {
-      return false;
-    }
-    if (
-      !settings.heuristicsEnabled &&
-      ["missing-support-links", "urgency-text"].includes(signal)
-    ) {
-      return false;
-    }
-    return true;
-  });
-}
-
-function filterStoredSignals(
-  signals: readonly Signal[],
-  settings: CardGuardSettings,
-  domain: string | null,
-): Signal[] {
-  return filterPageSignals(signals, settings).filter((signal) => {
-    if (
-      !settings.rdapEnabled &&
-      ["domain-age-under-30-days", "domain-age-under-90-days"].includes(signal)
-    ) {
-      return false;
-    }
-    if (!settings.safeBrowsingEnabled && signal === "safe-browsing-match") {
-      return false;
-    }
-    if (!settings.blocklistsEnabled && signal === "blocklisted-domain") {
-      return false;
-    }
-    if (
-      signal === "denylisted-domain" &&
-      (!domain || !settings.denylist.includes(domain))
-    ) {
-      return false;
-    }
-    return true;
-  });
-}
-
-async function refreshStoredTab(
+function refreshStoredTab(
   tabId: number,
   pageUrl: string | undefined,
   settings: CardGuardSettings,
 ): Promise<void> {
-  await queueTabOperation(tabId, async () => {
+  return queueTabOperation(tabId, async () => {
     const stored = await sessionGet(stateKey(tabId));
-    if (!isRecord(stored)) {
+    if (!isValidTabState(stored)) {
       return;
     }
-    const domain = getRegistrableDomain(pageUrl);
-    if (domain && settings.allowlist.includes(domain)) {
-      await sessionRemove(stateKey(tabId));
-      const empty: SignalScore = { score: 0, level: "ok", reasons: [] };
-      await setBadge(tabId, empty);
-      await pushScore(tabId, empty);
-      return;
-    }
-
-    const previousSignals = normalizeSignals(stored.signals);
-    const signals = filterStoredSignals(previousSignals, settings, domain);
-    const score = mergeSignals([], signals, settings.sensitivity).score;
-    if (signals.length > 0) {
-      await sessionSet(stateKey(tabId), { signals });
-    } else {
-      await sessionRemove(stateKey(tabId));
-    }
-    await setBadge(tabId, score);
-    await pushScore(tabId, score);
+    await writeTabState(tabId, stored, settings, pageUrl);
   });
 }
 
@@ -441,7 +421,9 @@ async function refreshOpenTabs(): Promise<void> {
 
 async function updateFromContent(
   tabId: number,
+  frameId: number,
   pageUrl: string | undefined,
+  kind: "dom" | "network",
   signals: readonly Signal[],
   hasCardField: boolean,
 ): Promise<void> {
@@ -452,11 +434,14 @@ async function updateFromContent(
     return;
   }
 
-  const combined = filterPageSignals(signals, settings);
-  if (domain && hasCardField && settings.denylist.includes(domain)) {
-    combined.push("denylisted-domain");
-  }
-  await updateTabSignals(tabId, [...new Set(combined)], settings);
+  await queueTabOperation(tabId, async () => {
+    const state = await readTabState(tabId);
+    const next =
+      kind === "dom"
+        ? applyDomSnapshot(state, frameId, signals)
+        : applyNetworkObservation(state, signals);
+    await writeTabState(tabId, next, settings, pageUrl);
+  });
 
   if (domain && hasCardField) {
     const reputation = await collectReputationSignals(domain, settings, {
@@ -464,7 +449,11 @@ async function updateFromContent(
       safeBrowsingCache,
     });
     if (reputation.signals.length > 0) {
-      await updateTabSignals(tabId, reputation.signals, settings);
+      await queueTabOperation(tabId, async () => {
+        const state = await readTabState(tabId);
+        const next = applyReputation(state, domain, reputation.signals);
+        await writeTabState(tabId, next, settings, pageUrl);
+      });
     }
     if (reputation.unavailable.length > 0) {
       const title = `CardGuard: lookup unavailable (${reputation.unavailable.join(", ")})`;
@@ -478,9 +467,6 @@ async function updateFromContent(
 function handleWebRequest(
   details: chrome.webRequest.OnBeforeRequestDetails,
 ): undefined {
-  if (details.tabId === -1) {
-    return undefined;
-  }
   if (details.tabId < 0) {
     return undefined;
   }
@@ -499,15 +485,22 @@ function handleWebRequest(
 
   const pageDomain = getRegistrableDomain(details.initiator);
   void getSettings()
-    .then((settings) => {
+    .then(async (settings) => {
       if (pageDomain && settings.allowlist.includes(pageDomain)) {
         return;
       }
-      return updateTabSignals(
-        details.tabId,
-        ["cross-origin-card-payload"],
-        settings,
-      );
+      await queueTabOperation(details.tabId, async () => {
+        const state = await readTabState(details.tabId);
+        const next = applyNetworkObservation(state, [
+          "cross-origin-card-payload",
+        ]);
+        await writeTabState(
+          details.tabId,
+          next,
+          settings,
+          details.initiator,
+        );
+      });
     })
     .catch(() => errorBadge(details.tabId));
   return undefined;
@@ -519,13 +512,32 @@ function isContentSignalMessage(
   return (
     isRecord(message) &&
     message.type === "CARDGUARD_SIGNALS" &&
+    isMessageKind(message.kind) &&
     Array.isArray(message.signals) &&
     (message.hasCardField === undefined ||
       typeof message.hasCardField === "boolean")
   );
 }
 
+function isFrameDetachedMessage(
+  message: unknown,
+): message is FrameDetachedMessage {
+  return isRecord(message) && message.type === "CARDGUARD_FRAME_DETACHED";
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (isFrameDetachedMessage(message)) {
+    const tabId = sender.tab?.id;
+    const frameId = sender.frameId ?? 0;
+    if (typeof tabId === "number" && tabId >= 0 && frameId !== 0) {
+      void queueTabOperation(tabId, async () => {
+        const state = await readTabState(tabId);
+        await sessionSet(stateKey(tabId), clearFrame(state, frameId));
+      }).catch(() => undefined);
+    }
+    return false;
+  }
+
   if (!isContentSignalMessage(message)) {
     return false;
   }
@@ -536,8 +548,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
+  const frameId = sender.frameId ?? 0;
   const signals = normalizeSignals(message.signals);
-  if (message.hasCardField === true && (sender.frameId ?? 0) !== 0) {
+  if (message.hasCardField === true && frameId !== 0) {
     try {
       chrome.tabs.sendMessage(
         tabId,
@@ -555,7 +568,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   void updateFromContent(
     tabId,
+    frameId,
     sender.tab?.url,
+    message.kind,
     signals,
     message.hasCardField === true,
   ).then(
@@ -574,18 +589,30 @@ chrome.webRequest.onBeforeRequest.addListener(
   ["requestBody"],
 );
 
-function clearOnNavigation(
+/**
+ * Top-frame navigation resets all evidence for the tab. A navigated iframe
+ * only resets its own DOM snapshot; network observations of the page stay
+ * until the top-level page changes.
+ */
+function onNavigation(
   details: chrome.webNavigation.WebNavigationTransitionCallbackDetails,
 ): void {
-  if (details.frameId !== 0 || details.tabId < 0) {
+  if (details.tabId < 0) {
     return;
   }
-  void clearTab(details.tabId).catch(() => errorBadge(details.tabId));
+  if (details.frameId === 0) {
+    void clearTab(details.tabId).catch(() => errorBadge(details.tabId));
+    return;
+  }
+  void queueTabOperation(details.tabId, async () => {
+    const state = await readTabState(details.tabId);
+    await sessionSet(stateKey(details.tabId), clearFrame(state, details.frameId));
+  }).catch(() => errorBadge(details.tabId));
 }
 
-chrome.webNavigation.onCommitted.addListener(clearOnNavigation);
-chrome.webNavigation.onHistoryStateUpdated.addListener(clearOnNavigation);
-chrome.webNavigation.onReferenceFragmentUpdated.addListener(clearOnNavigation);
+chrome.webNavigation.onCommitted.addListener(onNavigation);
+chrome.webNavigation.onHistoryStateUpdated.addListener(onNavigation);
+chrome.webNavigation.onReferenceFragmentUpdated.addListener(onNavigation);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   void queueTabOperation(tabId, () => sessionRemove(stateKey(tabId))).catch(

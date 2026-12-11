@@ -12,6 +12,8 @@
 - `src/content/`: isolated content script.
 - `src/background/`: extension service worker.
 - `src/core/`: pure detection and scoring logic without browser APIs.
+- `src/shared/`: DOM-level helpers used by both the content script and the
+  MAIN-world hooks so classification stays consistent across worlds.
 - `src/ui/`: popup and inline badge.
 - `tests/`: automated tests.
 - `fixtures/`: test fixtures.

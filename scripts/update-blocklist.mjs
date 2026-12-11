@@ -99,15 +99,53 @@ try {
   }
 }
 
-const openphish = await fetchDomains(openPhishSource);
+const fetchedOpenphish = await fetchDomains(openPhishSource);
+
+// A feed that suddenly drops to a fraction of its previous size is more
+// likely a broken or partial download than a real threat-list purge. Keep the
+// previous list in that case so a bad download cannot silently shrink the
+// bundled blocklist.
+function isSuspiciousShrink(next, previousList) {
+  return (
+    Array.isArray(previousList) &&
+    previousList.length > 0 &&
+    next.length < previousList.length * 0.5
+  );
+}
+
+let openphish = fetchedOpenphish;
+if (isSuspiciousShrink(openphish, previous?.openphish)) {
+  console.warn(
+    `OpenPhish feed shrank from ${previous.openphish.length} to ${openphish.length} domains; keeping the previous list.`,
+  );
+  openphish = previous.openphish;
+}
+
 if (!process.env.URLHAUS_AUTH_KEY) {
   console.warn(
     "URLHAUS_AUTH_KEY is not set; preserving the existing URLhaus domain list.",
   );
 }
-const urlhaus = process.env.URLHAUS_AUTH_KEY
-  ? await fetchUrlhausDomains(process.env.URLHAUS_AUTH_KEY)
-  : (previous?.urlhaus ?? []);
+let urlhaus = previous?.urlhaus ?? [];
+if (process.env.URLHAUS_AUTH_KEY) {
+  try {
+    const fetchedUrlhaus = await fetchUrlhausDomains(
+      process.env.URLHAUS_AUTH_KEY,
+    );
+    if (isSuspiciousShrink(fetchedUrlhaus, urlhaus)) {
+      console.warn(
+        `URLhaus feed shrank from ${urlhaus.length} to ${fetchedUrlhaus.length} domains; keeping the previous list.`,
+      );
+    } else {
+      urlhaus = fetchedUrlhaus;
+    }
+  } catch (error) {
+    console.warn(
+      `URLhaus download failed; preserving the existing URLhaus domain list. (${error?.message ?? error})`,
+    );
+  }
+}
+
 const unchanged =
   previous &&
   JSON.stringify(previous.openphish) === JSON.stringify(openphish) &&

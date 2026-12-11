@@ -65,6 +65,30 @@ async function currentTabId(): Promise<number> {
   return tabId;
 }
 
+async function storedSignalCount(tabId: number): Promise<number> {
+  return (
+    (await worker?.evaluate(async (id) => {
+      const state = (await chrome.storage.session.get(`tab:${id}`))[
+        `tab:${id}`
+      ] as
+        | {
+            dom?: Record<string, string[]>;
+            network?: string[];
+            reputation?: { signals?: string[] } | null;
+          }
+        | undefined;
+      if (!state) {
+        return 0;
+      }
+      const dom = Object.values(state.dom ?? {}).reduce(
+        (total, signals) => total + signals.length,
+        0,
+      );
+      return dom + (state.network?.length ?? 0) + (state.reputation?.signals?.length ?? 0);
+    }, tabId)) ?? 0
+  );
+}
+
 async function openPopupForTab(tabId: number, pageUrl: string): Promise<Page> {
   const page = await context.newPage();
   await page.addInitScript(
@@ -123,20 +147,14 @@ test("renders the current tab score and only signal descriptions in the popup", 
   const site = await openSite();
   const tabId = await currentTabId();
   await expect
-    .poll(async () =>
-      worker?.evaluate(async (id) => {
-        const state = await chrome.storage.session.get(`tab:${id}`);
-        const value = state[`tab:${id}`] as { signals?: unknown } | undefined;
-        return Array.isArray(value?.signals) ? value.signals.length : 0;
-      }, tabId),
-    )
+    .poll(() => storedSignalCount(tabId))
     .toBeGreaterThan(0);
 
   const popup = await openPopupForTab(
     tabId,
     "http://shop.example.com:4173/fixtures/plain-top-level.html",
   );
-  await expect(popup.locator("#score")).toHaveText("11");
+  await expect(popup.locator("#score")).toHaveText("10");
   await expect(popup.locator("#signals")).toContainText(
     "Form submits over HTTP",
   );
@@ -158,6 +176,7 @@ test("renders the settings page and its external-lookup defaults", async () => {
 test("saves domain lists and opens a redacted false-positive issue", async () => {
   const site = await openSite();
   const tabId = await currentTabId();
+  await expect.poll(() => storedSignalCount(tabId)).toBeGreaterThan(0);
   const popup = await openPopupForTab(
     tabId,
     "http://shop.example.com:4173/fixtures/plain-top-level.html",
@@ -165,7 +184,7 @@ test("saves domain lists and opens a redacted false-positive issue", async () =>
 
   let issueUrl = "";
   await context.route(
-    "https://github.com/Eyal81/CardGuard/issues/new**",
+    "https://github.com/Eyal-Elbaz/CardGuard/issues/new**",
     async (route) => {
       issueUrl = route.request().url();
       await route.fulfill({ status: 200, body: "issue form" });
@@ -206,15 +225,7 @@ test("saves domain lists and opens a redacted false-positive issue", async () =>
 test("trusts the current site from the popup and clears its signals", async () => {
   const site = await openSite();
   const tabId = await currentTabId();
-  await expect
-    .poll(async () =>
-      worker?.evaluate(async (id) => {
-        const state = await chrome.storage.session.get(`tab:${id}`);
-        const value = state[`tab:${id}`] as { signals?: unknown } | undefined;
-        return Array.isArray(value?.signals) ? value.signals.length : 0;
-      }, tabId),
-    )
-    .toBeGreaterThan(0);
+  await expect.poll(() => storedSignalCount(tabId)).toBeGreaterThan(0);
 
   const popup = await openPopupForTab(
     tabId,

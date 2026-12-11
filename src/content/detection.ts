@@ -1,5 +1,4 @@
 import {
-  isCardFieldMetadata,
   isKnownProcessorOrigin,
   getPageReputationSignals,
   registrableDomain,
@@ -7,6 +6,11 @@ import {
   type Signal,
   type SignalScore,
 } from "../core";
+import {
+  cardFieldMetadataFromElement,
+  hasStrongCardMetadata,
+  hasWeakCardMetadata,
+} from "../shared/card-input";
 
 type SearchRoot = Document | ShadowRoot;
 type FrameContext = "top-level" | "iframe";
@@ -61,45 +65,6 @@ function collectRoots(
     }
   }
   return roots;
-}
-
-export function isCardField(
-  input: HTMLInputElement,
-  hasLabelElements = true,
-): boolean {
-  const autocomplete = input.getAttribute("autocomplete") ?? "";
-  const name = input.getAttribute("name") ?? "";
-  const id = input.getAttribute("id") ?? "";
-  const placeholder = input.getAttribute("placeholder") ?? "";
-  const ariaLabel = input.getAttribute("aria-label") ?? "";
-  const inputMode = input.getAttribute("inputmode") ?? "";
-  const maxLength = input.getAttribute("maxlength") ?? "";
-  const attributeText = `${name} ${id} ${placeholder} ${ariaLabel}`;
-  const length = Number.parseInt(maxLength, 10);
-  const likelyByAttributes =
-    autocomplete.length > 0 ||
-    cardFieldHint.test(attributeText) ||
-    (length >= 13 && length <= 19) ||
-    (["numeric", "decimal", "tel"].includes(inputMode.toLowerCase()) &&
-      (length === 3 || length === 4));
-  const labels = hasLabelElements ? input.labels : null;
-  if (!likelyByAttributes && (labels?.length ?? 0) === 0) {
-    return false;
-  }
-
-  const metadata = {
-    autocomplete,
-    name,
-    id,
-    placeholder,
-    ariaLabel,
-    inputMode,
-    maxLength,
-    labels: labels
-      ? Array.from(labels, (label) => label.textContent ?? "")
-      : [],
-  };
-  return isCardFieldMetadata(metadata);
 }
 
 function isHidden(input: HTMLInputElement): boolean {
@@ -171,6 +136,10 @@ function isCovered(input: HTMLInputElement, rect: DOMRect): boolean {
   }
 }
 
+function getFormOf(input: HTMLInputElement): HTMLFormElement | null {
+  return input.form;
+}
+
 function getIframeOrigin(iframe: HTMLIFrameElement): string | null {
   const source = iframe.getAttribute("src");
   if (!source) {
@@ -185,7 +154,7 @@ function getIframeOrigin(iframe: HTMLIFrameElement): string | null {
 }
 
 function getFormSignals(input: HTMLInputElement): Signal[] {
-  const form = input.form;
+  const form = getFormOf(input);
   if (!form) {
     return [];
   }
@@ -260,7 +229,7 @@ export function getPageReputationSignalsForCurrentDocument(): Signal[] {
 function analyzeField(
   input: HTMLInputElement,
   topLevel: boolean,
-  hasProcessorIframe: boolean,
+  formHasProcessorIframe: boolean,
 ): CardFieldRecord {
   const rect = input.getBoundingClientRect();
   const hidden = isHidden(input);
@@ -269,7 +238,7 @@ function analyzeField(
   const overlaid = isCovered(input, rect);
   const signals: Signal[] = [];
 
-  if (topLevel && !hasProcessorIframe) {
+  if (topLevel && !formHasProcessorIframe) {
     signals.push("top-level-card-field");
   } else if (!topLevel && !isKnownProcessorOrigin(location.origin)) {
     signals.push("untrusted-iframe-origin");
@@ -294,26 +263,119 @@ function analyzeField(
   };
 }
 
+/**
+ * A known processor frame only reassures the fields of the form it is embedded
+ * in. An unrelated form or a standalone card field on the same page keeps its
+ * top-level-card-field signal.
+ */
+function collectProcessorForms(
+  roots: readonly SearchRoot[],
+): WeakSet<HTMLFormElement> {
+  const processorForms = new WeakSet<HTMLFormElement>();
+  if (window !== window.top) {
+    return processorForms;
+  }
+
+  for (const root of roots) {
+    for (const iframe of root.querySelectorAll("iframe")) {
+      const origin = getIframeOrigin(iframe);
+      if (origin === null || !isKnownProcessorOrigin(origin)) {
+        continue;
+      }
+      const form = iframe.closest("form");
+      if (form) {
+        processorForms.add(form);
+      }
+    }
+  }
+  return processorForms;
+}
+
+type GroupKey = HTMLFormElement | SearchRoot;
+
+function groupKeyOf(input: HTMLInputElement): GroupKey {
+  return input.form ?? (input.getRootNode() as SearchRoot);
+}
+
+/**
+ * Cheap pre-filter so the full metadata classification (which normalizes text
+ * and runs the multilingual terms expression) only runs on plausible
+ * candidates, keeping scans bounded on large pages.
+ */
+function isPossibleCardInput(
+  input: HTMLInputElement,
+  hasLabels: boolean,
+): boolean {
+  const autocomplete = input.getAttribute("autocomplete") ?? "";
+  if (autocomplete.length > 0) {
+    return true;
+  }
+  const attributeText = `${input.getAttribute("name") ?? ""} ${input.getAttribute("id") ?? ""} ${input.getAttribute("placeholder") ?? ""} ${input.getAttribute("aria-label") ?? ""}`;
+  if (cardFieldHint.test(attributeText)) {
+    return true;
+  }
+  if (hasLabels) {
+    for (const label of input.labels ?? []) {
+      if (cardFieldHint.test(label.textContent ?? "")) {
+        return true;
+      }
+    }
+  }
+  const maxLength = Number.parseInt(input.getAttribute("maxlength") ?? "", 10);
+  if (maxLength >= 13 && maxLength <= 19) {
+    return true;
+  }
+  const inputMode = (input.getAttribute("inputmode") ?? "").toLowerCase();
+  return (
+    ["numeric", "decimal", "tel"].includes(inputMode) &&
+    (maxLength === 3 || maxLength === 4)
+  );
+}
+
 function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   const topLevel = window === window.top;
-  const hasProcessorIframe =
-    topLevel &&
-    roots
-      .flatMap((root) => Array.from(root.querySelectorAll("iframe")))
-      .some((iframe) => {
-        const origin = getIframeOrigin(iframe);
-        return origin !== null && isKnownProcessorOrigin(origin);
-      });
-  const inputs = roots.flatMap((root) =>
-    Array.from(root.querySelectorAll("input")),
-  );
-  const hasLabelElements = roots.some((root) => root.querySelector("label"));
-  const matchingInputs = inputs.filter((input) =>
-    isCardField(input, hasLabelElements),
-  );
-  const fields = matchingInputs.map((input) =>
-    analyzeField(input, topLevel, hasProcessorIframe),
-  );
+  const processorForms = collectProcessorForms(roots);
+  const hasLabels = roots.some((root) => root.querySelector("label"));
+  const inputs = roots
+    .flatMap((root) => Array.from(root.querySelectorAll("input")))
+    .filter((input) => isPossibleCardInput(input, hasLabels));
+  const metadataByInput = new Map<
+    HTMLInputElement,
+    ReturnType<typeof cardFieldMetadataFromElement>
+  >();
+  for (const input of inputs) {
+    metadataByInput.set(input, cardFieldMetadataFromElement(input));
+  }
+
+  // Fields with only weak numeric evidence (bare maxlength patterns) count as
+  // card fields only when their form or root also holds a strongly identified
+  // card field. This keeps OTP, PIN, and phone fields out of the results.
+  const strongContexts = new Set<GroupKey>();
+  for (const [input, metadata] of metadataByInput) {
+    if (hasStrongCardMetadata(metadata)) {
+      strongContexts.add(groupKeyOf(input));
+    }
+  }
+
+  const fields: CardFieldRecord[] = [];
+  for (const [input, metadata] of metadataByInput) {
+    const strong = hasStrongCardMetadata(metadata);
+    if (!strong && !hasWeakCardMetadata(metadata)) {
+      continue;
+    }
+    if (!strong && !strongContexts.has(groupKeyOf(input))) {
+      continue;
+    }
+    const form = input.form;
+    fields.push(
+      analyzeField(
+        input,
+        topLevel,
+        form !== null && processorForms.has(form),
+      ),
+    );
+  }
+
   const signals = [...new Set(fields.flatMap((field) => field.signals))];
   if (fields.length > 0 && topLevel) {
     signals.push(...getPageSignals());
@@ -334,6 +396,8 @@ export function observeCardFields(
 ): () => void {
   const observers: MutationObserver[] = [];
   const observedRoots = new WeakSet<SearchRoot>();
+  let roots: SearchRoot[] = [];
+  let rootsDirty = true;
   let timeout: number | undefined;
   let stopped = false;
 
@@ -343,22 +407,25 @@ export function observeCardFields(
     }
 
     const scanStartedAt = performance.now();
-    const roots = collectRoots(document);
-    for (const root of roots) {
-      if (observedRoots.has(root)) {
-        continue;
-      }
+    if (rootsDirty) {
+      roots = collectRoots(document);
+      for (const root of roots) {
+        if (observedRoots.has(root)) {
+          continue;
+        }
 
-      const observer = new MutationObserver(scheduleScan);
-      observer.observe(root, {
-        attributes: true,
-        attributeFilter: observedAttributes,
-        characterData: true,
-        childList: true,
-        subtree: true,
-      });
-      observers.push(observer);
-      observedRoots.add(root);
+        const observer = new MutationObserver(scheduleScan);
+        observer.observe(root, {
+          attributes: true,
+          attributeFilter: observedAttributes,
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
+        observers.push(observer);
+        observedRoots.add(root);
+      }
+      rootsDirty = false;
     }
 
     onSnapshot({
@@ -374,6 +441,30 @@ export function observeCardFields(
     timeout = window.setTimeout(scan, debounceMs);
   }
 
+  function scheduleScanOnMutations(
+    mutations: readonly MutationRecord[],
+  ): void {
+    if (
+      mutations.some(
+        (mutation) =>
+          mutation.type === "childList" &&
+          (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0),
+      )
+    ) {
+      rootsDirty = true;
+    }
+    scheduleScan();
+  }
+
+  const rootObserver = new MutationObserver(scheduleScanOnMutations);
+  rootObserver.observe(document, {
+    attributes: true,
+    attributeFilter: observedAttributes,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+
   scan();
 
   return () => {
@@ -381,6 +472,7 @@ export function observeCardFields(
     if (timeout !== undefined) {
       clearTimeout(timeout);
     }
+    rootObserver.disconnect();
     for (const observer of observers) {
       observer.disconnect();
     }
