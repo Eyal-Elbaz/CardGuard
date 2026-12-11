@@ -61,6 +61,7 @@ interface ContentSignalMessage {
   kind: "dom" | "network";
   signals: unknown;
   hasCardField?: unknown;
+  destination?: string;
 }
 
 interface FrameDetachedMessage {
@@ -459,6 +460,7 @@ async function updateFromContent(
   kind: "dom" | "network",
   signals: readonly Signal[],
   hasCardField: boolean,
+  destination?: string,
 ): Promise<void> {
   const settings = await getSettings();
   const domain = getRegistrableDomain(pageUrl);
@@ -475,6 +477,27 @@ async function updateFromContent(
         : applyNetworkObservation(state, signals);
     await writeTabState(tabId, next, settings, pageUrl);
   });
+
+  // Network-derived signals carry the observed request destination in the
+  // test log (the aggregated entry above records the page origin).
+  if (kind === "network" && signals.length > 0) {
+    const requestDestination = canonicalOrigin(destination);
+    if (requestDestination) {
+      emitTestLog(
+        [...new Set(signals)].map((ruleId) => ({
+          ruleId,
+          severity:
+            ruleId === "typed-card-egress"
+              ? ("danger" as const)
+              : ("warn" as const),
+          channel: "network",
+          destination: requestDestination,
+          redactedPan: null,
+          ts: Date.now(),
+        })),
+      );
+    }
+  }
 
   if (domain && hasCardField) {
     // Optional DNS sanity for trusted domains: a hosts-file hijack mapping a
@@ -581,7 +604,8 @@ function isContentSignalMessage(
     isMessageKind(message.kind) &&
     Array.isArray(message.signals) &&
     (message.hasCardField === undefined ||
-      typeof message.hasCardField === "boolean")
+      typeof message.hasCardField === "boolean") &&
+    (message.destination === undefined || typeof message.destination === "string")
   );
 }
 
@@ -639,6 +663,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     message.kind,
     signals,
     message.hasCardField === true,
+    message.destination,
   ).then(
     () => sendResponse({ ok: true }),
     () => {
