@@ -130,6 +130,8 @@ export function createSink(port = 8080): Sink {
     });
   });
 
+  server.listen(port, "127.0.0.1");
+
   return {
     server,
     entries: () => [...captured],

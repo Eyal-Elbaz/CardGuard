@@ -8,6 +8,7 @@ const fixtures = new Map([
   ["/fixtures/processor-plus-field.html", "processor-plus-field.html"],
   ["/fixtures/overlay-trick.html", "overlay-trick.html"],
   ["/fixtures/untrusted-iframe.html", "untrusted-iframe.html"],
+  ["/fixtures/trusted-domain-decorations.html", "trusted-domain-decorations.html"],
   ["/fixtures/dynamic-iframe.html", "dynamic-iframe.html"],
   ["/fixtures/performance-heavy.html", "performance-heavy.html"],
   ["/fixtures/skimmer-sim/fetch.html", "skimmer-sim/fetch.html"],

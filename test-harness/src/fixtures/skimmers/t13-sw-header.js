@@ -3,12 +3,12 @@
 // service worker sends the PAN to the local sink in a custom request header.
 // Isolates the header-only channel: body and URL contain no card digits.
 // Blast radius: none.
-self.addEventListener("install", (event) => {
+self.addEventListener("install", () => {
   void self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
-  void self.clients.claim();
+  void event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("message", (event) => {

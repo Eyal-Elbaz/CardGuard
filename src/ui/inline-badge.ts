@@ -27,6 +27,8 @@ const reasonLabels: Record<Signal, string> = {
   "blocklisted-domain": "This domain appears on a local threat list.",
   "safe-browsing-match": "A threat lookup reported this domain as unsafe.",
   "denylisted-domain": "This domain is on your denylist.",
+  "dns-anomaly":
+    "This domain resolves to an unusual (private/local) address; it may be spoofed.",
   "missing-support-links": "No contact, refund, or terms link was found.",
   "urgency-text": "The page uses urgent or countdown-style wording.",
 };

@@ -138,6 +138,9 @@ export function visibleSignals(
     if (!settings.blocklistsEnabled && signal === "blocklisted-domain") {
       return false;
     }
+    if (!settings.dnsCheckEnabled && signal === "dns-anomaly") {
+      return false;
+    }
     if (
       signal === "denylisted-domain" &&
       (!domain || !settings.denylist.includes(domain))

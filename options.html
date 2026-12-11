@@ -196,6 +196,17 @@
           ><input id="heuristics" type="checkbox" /> Use weak page heuristics
           (missing support links, urgency wording)</label
         >
+        <label
+          ><input id="dns-check" type="checkbox" /> Verify trusted domains
+          resolve to public addresses (DNS spoof check; Chrome only; requests
+          the optional "dns" permission)</label
+        >
+        <p class="helper">
+          Detects hosts-file or resolver hijacks that map well-known domains to
+          local or private addresses. Uses the operating system resolver for
+          the registrable domain only. Off by default.
+        </p>
+        <p id="dns-status" role="status"></p>
       </section>
       <section>
         <h2>Domain lists</h2>

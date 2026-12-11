@@ -7,6 +7,12 @@ export {
 } from "./card-field";
 export { luhn, looksLikeCardNumber } from "./cards";
 export { registrableDomain } from "./domains";
+export { isKnownDomain } from "./known-domains";
+export {
+  assessOverlay,
+  type OverlayAssessment,
+  type OverlaySample,
+} from "./overlay";
 export {
   getPageReputationSignals,
   type PageReputationContext,
