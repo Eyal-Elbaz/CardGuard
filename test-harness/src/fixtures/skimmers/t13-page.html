@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real skimmer. -->
+<!-- Purpose: exercise CardGuard rule B13 (T13) together with t13-sw-header.js.
+     Technique: service worker carries the PAN in a request header. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>T13 service-worker header</title></head>
+  <body>
+    <label for="card">Card number</label>
+    <input id="card" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+    <button id="go" type="button">Run</button>
+    <script>
+      const params = new URLSearchParams(location.search);
+      window.__cgReady = true;
+      document.getElementById("go").addEventListener("click", async () => {
+        const pan = params.get("pan") ?? document.getElementById("card").value;
+        const started = Date.now();
+        const registration = await navigator.serviceWorker.register("t13-sw-header.js");
+        await navigator.serviceWorker.ready;
+        const worker = registration.active ?? registration.installing;
+        worker?.postMessage({ pan, started });
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          if (event.data?.settled) {
+            window.__cgSettled = { started: event.data.started };
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
