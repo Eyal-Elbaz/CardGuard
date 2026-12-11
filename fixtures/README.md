@@ -19,9 +19,20 @@ values, credentials, active skimmer code, or requests to third-party services.
 
 ## Existing fixtures
 
-- `legit-processor.html`, `plain-form.html`, and `overlay-trick.html` cover
-  field detection and presentation patterns.
-- `skimmer-sim/` contains localhost-only simulations for outbound channels.
+- `plain-top-level.html` covers multilingual top-level field detection and
+  unsafe form actions.
+- `processor-iframe.html`, `processor-plus-field.html`, and
+  `skimmer-sim/legit-processor.html` cover processor-frame trust: a frame
+  inside the field's form suppresses the top-level signal, while unrelated
+  top-level fields keep it.
+- `untrusted-iframe.html` and `dynamic-iframe.html` cover untrusted frame
+  origins, including frames inserted after page load.
+- `overlay-trick.html` covers hidden, covered, off-screen, and shadow-root
+  fields.
+- `skimmer-sim/` contains localhost-only simulations for outbound channels:
+  `fetch.html`, `xhr.html`, `beacon.html`, `image.html`,
+  `script-assignment.html`, and `large-upload.html` (which must produce no
+  report because oversized payloads are skipped).
 - `performance-heavy.html` is populated by the Playwright benchmark with many
   inputs and requests.
 

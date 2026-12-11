@@ -92,6 +92,41 @@ describe("reputation lookups", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it("caches RDAP failures briefly instead of retrying on every scan", async () => {
+    let now = Date.parse("2026-12-10T00:00:00Z");
+    const cache = new MapAgeCache();
+    const fetcher = vi.fn(async () => new Response("error", { status: 500 }));
+    const dependencies = {
+      fetcher: fetcher as typeof fetch,
+      now: () => now,
+      ageCache: cache,
+    };
+
+    const first = await collectReputationSignals(
+      "failing.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    expect(first.unavailable).toEqual(["rdap"]);
+
+    now += 1;
+    const second = await collectReputationSignals(
+      "failing.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    expect(second.signals).toEqual([]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    now += DOMAIN_AGE_CACHE_TTL_MS;
+    await collectReputationSignals(
+      "failing.example",
+      settings({ rdapEnabled: true }),
+      dependencies,
+    );
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("marks domains 30–89 days old as weak and leaves older domains unflagged", async () => {
     const weak = await collectReputationSignals(
       "weak-age.example",
@@ -121,30 +156,70 @@ describe("reputation lookups", () => {
     expect(old.signals).toEqual([]);
   });
 
-  it("sends a Google hash prefix instead of a domain or URL", async () => {
-    const fullHash = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+  it("sends hash prefixes of both canonical schemes instead of the domain or URL", async () => {
+    const httpsHash = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+    const httpHash = Uint8Array.from({ length: 32 }, (_, index) => index + 2);
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const requestUrl = new URL(String(input));
       expect(requestUrl.pathname).toBe("/v1/hashes:search");
       expect(requestUrl.toString()).not.toContain("example.net");
-      expect(requestUrl.searchParams.get("hashPrefix")).toBe(
-        Buffer.from(fullHash.slice(0, 4)).toString("base64url"),
-      );
       expect(requestUrl.searchParams.get("key")).toBe("test-key");
-      return new Response(
-        JSON.stringify({
-          threats: [{ hash: Buffer.from(fullHash).toString("base64") }],
-        }),
-        { status: 200 },
-      );
+
+      const hashPrefix = requestUrl.searchParams.get("hashPrefix");
+      if (
+        hashPrefix ===
+        Buffer.from(httpsHash.slice(0, 4)).toString("base64url")
+      ) {
+        return new Response(
+          JSON.stringify({
+            threats: [{ hash: Buffer.from(httpsHash).toString("base64") }],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
     });
 
     await expect(
       querySafeBrowsingHashPrefix("example.net", "test-key", {
         fetcher: fetcher as typeof fetch,
-        digest: async () => fullHash,
+        digest: async (input) =>
+          new TextDecoder().decode(input).startsWith("http://")
+            ? httpHash
+            : httpsHash,
       }),
     ).resolves.toBe(true);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks the http-scheme canonical URL when https has no match", async () => {
+    const httpHash = Uint8Array.from({ length: 32 }, (_, index) => index + 3);
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const requestUrl = new URL(String(input));
+      if (
+        requestUrl.searchParams.get("hashPrefix") ===
+        Buffer.from(httpHash.slice(0, 4)).toString("base64url")
+      ) {
+        return new Response(
+          JSON.stringify({
+            threats: [{ hash: Buffer.from(httpHash).toString("base64") }],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    });
+
+    await expect(
+      querySafeBrowsingHashPrefix("example.net", "test-key", {
+        fetcher: fetcher as typeof fetch,
+        digest: async (input) =>
+          new TextDecoder().decode(input).startsWith("http://")
+            ? httpHash
+            : Uint8Array.from({ length: 32 }, () => 9),
+      }),
+    ).resolves.toBe(true);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it("checks bundled blocklists locally and skips all checks for trusted domains", async () => {

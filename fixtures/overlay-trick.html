@@ -56,7 +56,8 @@
         const field = document.createElement("input");
         field.inputMode = "numeric";
         field.maxLength = 3;
-        root.append(label, field);
+        label.append(field);
+        root.append(label);
       }, 250);
     </script>
   </body>

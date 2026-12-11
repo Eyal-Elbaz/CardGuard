@@ -5,12 +5,16 @@ import { resolve } from "node:path";
 const fixtures = new Map([
   ["/fixtures/plain-top-level.html", "plain-top-level.html"],
   ["/fixtures/processor-iframe.html", "processor-iframe.html"],
+  ["/fixtures/processor-plus-field.html", "processor-plus-field.html"],
   ["/fixtures/overlay-trick.html", "overlay-trick.html"],
   ["/fixtures/untrusted-iframe.html", "untrusted-iframe.html"],
+  ["/fixtures/dynamic-iframe.html", "dynamic-iframe.html"],
   ["/fixtures/performance-heavy.html", "performance-heavy.html"],
   ["/fixtures/skimmer-sim/fetch.html", "skimmer-sim/fetch.html"],
   ["/fixtures/skimmer-sim/beacon.html", "skimmer-sim/beacon.html"],
+  ["/fixtures/skimmer-sim/xhr.html", "skimmer-sim/xhr.html"],
   ["/fixtures/skimmer-sim/image.html", "skimmer-sim/image.html"],
+  ["/fixtures/skimmer-sim/large-upload.html", "skimmer-sim/large-upload.html"],
   [
     "/fixtures/skimmer-sim/script-assignment.html",
     "skimmer-sim/script-assignment.html",

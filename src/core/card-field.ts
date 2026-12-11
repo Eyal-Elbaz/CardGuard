@@ -17,31 +17,57 @@ function normalizeText(value: string): string {
   return value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
 }
 
-export function isCardFieldMetadata(field: CardFieldMetadata): boolean {
-  const autocomplete = field.autocomplete
+function hasCardAutocomplete(field: CardFieldMetadata): boolean {
+  return field.autocomplete
     .split(/\s+/)
     .some((token) => cardAutocomplete.test(token));
-  if (autocomplete) {
-    return true;
-  }
+}
 
-  const textMatch = [
+function hasCardTextEvidence(field: CardFieldMetadata): boolean {
+  return [
     field.name,
     field.id,
     field.placeholder,
     field.ariaLabel,
     ...field.labels,
   ].some((value) => cardFieldTerms.test(normalizeText(value)));
-  if (textMatch) {
-    return true;
-  }
+}
 
+function hasNumericCardPattern(field: CardFieldMetadata): boolean {
   const maxLength = Number.parseInt(field.maxLength, 10);
-  const numberLength = maxLength >= 13 && maxLength <= 19;
   const inputMode = field.inputMode.toLowerCase();
+  const numberLength = maxLength >= 13 && maxLength <= 19;
   const securityCodeLength =
     ["numeric", "decimal", "tel"].includes(inputMode) &&
     (maxLength === 3 || maxLength === 4);
 
   return numberLength || securityCodeLength;
+}
+
+/**
+ * Strong evidence: the field metadata itself names a payment-card purpose.
+ * Autocomplete tokens and card-specific text (names, labels, placeholders) are
+ * reliable in isolation.
+ */
+export function hasStrongCardMetadata(field: CardFieldMetadata): boolean {
+  return hasCardAutocomplete(field) || hasCardTextEvidence(field);
+}
+
+/**
+ * Weak evidence: a numeric length pattern that also fits OTP codes, PINs,
+ * phone numbers, and other everyday inputs. It classifies as a card field only
+ * alongside strong card evidence in the same form context.
+ */
+export function hasWeakCardMetadata(field: CardFieldMetadata): boolean {
+  return !hasStrongCardMetadata(field) && hasNumericCardPattern(field);
+}
+
+export function isCardFieldMetadata(
+  field: CardFieldMetadata,
+  hasStrongCardContext = false,
+): boolean {
+  return (
+    hasStrongCardMetadata(field) ||
+    (hasWeakCardMetadata(field) && hasStrongCardContext)
+  );
 }

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic iframe fixture</title>
+  </head>
+  <body>
+    <label for="card">Card number</label>
+    <input id="card" autocomplete="cc-number" />
+    <script>
+      setTimeout(() => {
+        const frame = document.createElement("iframe");
+        frame.src = "https://attacker.other.test/dynamic";
+        frame.width = 360;
+        frame.height = 180;
+        document.body.append(frame);
+      }, 250);
+    </script>
+  </body>
+</html>

@@ -1,11 +1,41 @@
-import {
-  extractCandidates,
-  isCardFieldMetadata,
-  looksLikeCardNumber,
-} from "../core";
+import { extractCandidates, looksLikeCardNumber } from "../core";
+import { isCardFieldElement } from "../shared/card-input";
+import { MAX_INSPECTED_BYTES, readBoundedText } from "./bounded-read";
 
 type Channel = "fetch" | "xhr" | "beacon" | "websocket" | "image";
 type Activity = "blur" | "submit" | "pagehide" | null;
+
+/**
+ * Aggregate budget for payload inspection per page. Once exceeded, further
+ * bodies are skipped so that pages streaming many large payloads cannot make
+ * CardGuard consume unbounded time or memory. Digits typed before the budget
+ * ran out are still tracked; only body reading is capped.
+ */
+const MAX_INSPECTION_BUDGET_BYTES = 1_048_576;
+
+/** Content types whose payloads never carry card-like text worth decoding. */
+const binaryTopLevelType = /^(?:image|audio|video|font)\//i;
+const binaryApplicationType =
+  /^application\/(?:octet-stream|zip|gzip|x-gzip|pdf|msword|vnd\.)/i;
+
+let bytesInspected = 0;
+const sharedTextEncoder = new TextEncoder();
+
+function budgetRemaining(): boolean {
+  return bytesInspected < MAX_INSPECTION_BUDGET_BYTES;
+}
+
+function accountInspectedBytes(text: string): void {
+  bytesInspected += sharedTextEncoder.encode(text).byteLength;
+}
+
+function isBinaryContentType(contentType: string | null): boolean {
+  return (
+    contentType !== null &&
+    (binaryTopLevelType.test(contentType) ||
+      binaryApplicationType.test(contentType))
+  );
+}
 
 interface OutboundReport {
   destinationOrigin: string;
@@ -51,18 +81,7 @@ const nativeRandom = Math.random.bind(Math);
 let lastActivity: { type: Exclude<Activity, null>; at: number } | null = null;
 
 function isCardInput(input: HTMLInputElement): boolean {
-  return isCardFieldMetadata({
-    autocomplete: input.getAttribute("autocomplete") ?? "",
-    name: input.getAttribute("name") ?? "",
-    id: input.getAttribute("id") ?? "",
-    placeholder: input.getAttribute("placeholder") ?? "",
-    ariaLabel: input.getAttribute("aria-label") ?? "",
-    labels: Array.from(input.labels ?? []).map(
-      (label) => label.textContent ?? "",
-    ),
-    inputMode: input.getAttribute("inputmode") ?? "",
-    maxLength: input.getAttribute("maxlength") ?? "",
-  });
+  return isCardFieldElement(input);
 }
 
 function normalizeTypedDigits(value: string): string | null {
@@ -177,25 +196,51 @@ function reportCandidatePayload(
   }
 }
 
+/**
+ * Inspects textual payloads within the per-payload and aggregate limits.
+ * Oversized text is truncated to the inspection prefix; a truncated digit run
+ * is shorter than a plausible card number, so truncation cannot fabricate a
+ * match.
+ */
 function inspectText(
   value: string,
   destinationOrigin: string | null,
   channel: Channel,
 ): void {
-  if (destinationOrigin) {
-    reportCandidatePayload(value, destinationOrigin, channel);
+  if (!destinationOrigin || !value || !budgetRemaining()) {
+    return;
+  }
+
+  try {
+    const inspected =
+      value.length > MAX_INSPECTED_BYTES
+        ? value.slice(0, MAX_INSPECTED_BYTES)
+        : value;
+    accountInspectedBytes(inspected);
+    reportCandidatePayload(inspected, destinationOrigin, channel);
+  } catch {
+    return;
   }
 }
 
+/**
+ * Reads a copy of the request body with a hard byte limit. The original
+ * request is never consumed, modified, canceled, or slowed beyond reading a
+ * small prefix from an already-created clone.
+ */
 function inspectRequestBody(
   request: Request,
   destinationOrigin: string,
   channel: Channel,
 ): void {
   try {
-    const clone = request.clone();
-    void clone
-      .text()
+    if (!budgetRemaining() || request.body === null) {
+      return;
+    }
+    if (isBinaryContentType(request.headers.get("content-type"))) {
+      return;
+    }
+    void readBoundedText(request.clone().body ?? request.body)
       .then((text) => inspectText(text, destinationOrigin, channel))
       .catch(() => undefined);
   } catch {
@@ -232,11 +277,17 @@ function inspectPayload(
     }
     if (value instanceof NativeFormData) {
       for (const [, entry] of value.entries()) {
+        if (entry instanceof NativeBlob && entry.size > MAX_INSPECTED_BYTES) {
+          continue;
+        }
         inspectPayload(entry, destinationOrigin, channel);
       }
       return;
     }
     if (value instanceof NativeBlob) {
+      if (value.size > MAX_INSPECTED_BYTES) {
+        return;
+      }
       void value
         .text()
         .then((text) => inspectText(text, destinationOrigin, channel))
@@ -244,6 +295,9 @@ function inspectPayload(
       return;
     }
     if (value instanceof NativeArrayBuffer) {
+      if (value.byteLength > MAX_INSPECTED_BYTES) {
+        return;
+      }
       inspectText(
         new NativeTextDecoder().decode(value),
         destinationOrigin,
@@ -252,6 +306,9 @@ function inspectPayload(
       return;
     }
     if (NativeArrayBuffer.isView(value)) {
+      if (value.byteLength > MAX_INSPECTED_BYTES) {
+        return;
+      }
       const bytes = new Uint8Array(
         value.buffer,
         value.byteOffset,
@@ -462,20 +519,6 @@ function installImageHooks(): void {
         },
       });
     }
-
-    const nativeImage = window.Image;
-    const wrappedImage = new Proxy(nativeImage, {
-      construct(target, argumentsList, newTarget) {
-        return Reflect.construct(target, argumentsList, newTarget);
-      },
-    });
-    const imageDescriptor = Object.getOwnPropertyDescriptor(window, "Image");
-    Object.defineProperty(window, "Image", {
-      configurable: imageDescriptor?.configurable ?? true,
-      enumerable: imageDescriptor?.enumerable ?? false,
-      writable: imageDescriptor?.writable ?? true,
-      value: wrappedImage,
-    });
   } catch {
     return;
   }
@@ -535,6 +578,7 @@ function installTypedInputTracking(): void {
     "pagehide",
     () => {
       recordActivity("pagehide");
+      bytesInspected = 0;
       try {
         nativeQueueMicrotask(() => {
           typedDigits.clear();

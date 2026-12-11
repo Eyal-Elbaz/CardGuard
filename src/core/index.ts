@@ -1,5 +1,10 @@
 export { extractCandidates } from "./candidates";
-export { isCardFieldMetadata, type CardFieldMetadata } from "./card-field";
+export {
+  hasStrongCardMetadata,
+  hasWeakCardMetadata,
+  isCardFieldMetadata,
+  type CardFieldMetadata,
+} from "./card-field";
 export { luhn, looksLikeCardNumber } from "./cards";
 export { registrableDomain } from "./domains";
 export {
@@ -13,9 +18,10 @@ export {
   type CardGuardSettings,
 } from "./settings";
 export {
-  scoreSignals,
-  scoreSignalsWithThresholds,
   SIGNAL_SCORE_CONFIG,
+  LOW_TIER_MIN_SENSITIVITY,
+  scoreSignals,
+  scoreSignalsForSensitivity,
   thresholdsForSensitivity,
   type Signal,
   type SignalLevel,

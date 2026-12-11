@@ -1,9 +1,9 @@
 import {
-  isCardField,
   observeCardFields,
   getPageReputationSignalsForCurrentDocument,
   type CardFieldSnapshot,
 } from "./detection";
+import { isCardFieldElement } from "../shared/card-input";
 import { isKnownProcessorOrigin, type Signal, type SignalScore } from "../core";
 import {
   createInlineBadge,
@@ -121,8 +121,11 @@ function validateHookReport(value: unknown): HookReport | null {
   };
 }
 
+type MessageKind = "dom" | "network";
+
 function sendSignals(
   signalList: readonly Signal[],
+  kind: MessageKind,
   hasCardField = false,
 ): void {
   if (signalList.length === 0 && !hasCardField) {
@@ -132,6 +135,7 @@ function sendSignals(
     chrome.runtime.sendMessage(
       {
         type: "CARDGUARD_SIGNALS",
+        kind,
         signals: [...new Set(signalList)],
         hasCardField,
       },
@@ -166,9 +170,9 @@ function handleHookReport(event: Event): void {
   }
 
   if (report.typedMatch) {
-    sendSignals(["typed-card-egress"]);
+    sendSignals(["typed-card-egress"], "network");
   } else if (report.cardLike || report.scriptAssignedMatch) {
-    sendSignals(["cross-origin-card-payload"]);
+    sendSignals(["cross-origin-card-payload"], "network");
   }
 }
 
@@ -191,6 +195,23 @@ document.addEventListener("cardguard-hook-ready", (event) => {
   }
 });
 
+// Best-effort notice that this frame is going away so the background can drop
+// its DOM snapshot; a same-document unload inside an iframe does not produce a
+// webNavigation event for the frame.
+window.addEventListener(
+  "pagehide",
+  () => {
+    try {
+      chrome.runtime.sendMessage({ type: "CARDGUARD_FRAME_DETACHED" }, () => {
+        void chrome.runtime.lastError;
+      });
+    } catch {
+      return;
+    }
+  },
+  true,
+);
+
 observeCardFields((snapshot) => {
   latestSnapshot = snapshot;
   latestAssessment = workerAssessment ?? snapshot.assessment;
@@ -200,12 +221,12 @@ observeCardFields((snapshot) => {
       detail: snapshot,
     }),
   );
-  sendSignals(snapshot.signals, snapshot.hasCardField);
+  sendSignals(snapshot.signals, "dom", snapshot.hasCardField);
 });
 
 document.addEventListener("focusin", (event) => {
   const target = event.target;
-  if (target instanceof HTMLInputElement && isCardField(target)) {
+  if (target instanceof HTMLInputElement && isCardFieldElement(target)) {
     inlineBadge ??= createInlineBadge(latestAssessment);
     inlineBadge.update(latestAssessment);
     inlineBadge.showNear(target);
@@ -227,13 +248,14 @@ chrome.runtime.onMessage.addListener((message) => {
         ...latestSnapshot.signals,
         ...getPageReputationSignalsForCurrentDocument(),
       ],
+      "dom",
       true,
     );
     return;
   }
   if (isRecord(message) && message.type === "CARDGUARD_RECHECK") {
     if (latestSnapshot) {
-      sendSignals(latestSnapshot.signals, latestSnapshot.hasCardField);
+      sendSignals(latestSnapshot.signals, "dom", latestSnapshot.hasCardField);
     }
     return;
   }
