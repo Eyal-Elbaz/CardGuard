@@ -4,7 +4,12 @@ import {
   type CardFieldSnapshot,
 } from "./detection";
 import { isCardFieldElement } from "../shared/card-input";
-import { isKnownProcessorOrigin, type Signal, type SignalScore } from "../core";
+import {
+  isKnownProcessorOrigin,
+  registrableDomain,
+  type Signal,
+  type SignalScore,
+} from "../core";
 import {
   createInlineBadge,
   type InlineBadgeController,
@@ -45,6 +50,7 @@ const signals = new Set<string>([
   "hidden-card-field",
   "overlaid-card-field",
   "cross-origin-card-payload",
+  "same-domain-card-payload",
   "typed-card-egress",
   "domain-age-under-30-days",
   "domain-age-under-90-days",
@@ -195,10 +201,34 @@ function handleHookReport(event: Event): void {
 
   dispatchTestEvent("cardguard:outgoing-hint", report);
 
-  if (
-    report.destinationOrigin === location.origin ||
-    isKnownProcessorOrigin(report.destinationOrigin)
-  ) {
+  if (isKnownProcessorOrigin(report.destinationOrigin)) {
+    return;
+  }
+
+  // Same registrable domain (e.g. api.shop.example from shop.example) is
+  // first-party-ish: still evidence, but weighted lower than cross-origin —
+  // compromised first-party endpoints exist, so it is not exempt. Typed
+  // matches keep the high-confidence typed-card-egress signal either way.
+  const sameDomain =
+    registrableDomain(new URL(report.destinationOrigin).hostname) !== null &&
+    registrableDomain(new URL(report.destinationOrigin).hostname) ===
+      registrableDomain(location.hostname);
+  if (sameDomain && !report.typedMatch) {
+    const activity = {
+      lastActivity: report.lastActivity,
+      elapsedMs: report.elapsedMs,
+      channel: report.channel,
+    };
+    if (report.cardLike || report.scriptAssignedMatch) {
+      sendSignals(
+        ["same-domain-card-payload"],
+        "network",
+        false,
+        report.destinationOrigin,
+        undefined,
+        activity,
+      );
+    }
     return;
   }
 
