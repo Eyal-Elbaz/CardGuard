@@ -681,11 +681,16 @@ chrome.webRequest.onBeforeRequest.addListener(
 );
 
 /**
- * Top-frame navigation resets all evidence for the tab. A navigated iframe
- * only resets its own DOM snapshot; network observations of the page stay
- * until the top-level page changes.
+ * Navigation lifecycle:
+ * - `onCommitted` for the top frame is a real document change: clear all
+ *   tab state. For a subframe it clears only that frame's DOM snapshot
+ *   (network evidence of the page survives).
+ * - History/fragment updates are same-document changes (SPA route changes):
+ *   keep network and hook evidence intact and ask content scripts to resend
+ *   their current DOM snapshot so stale DOM signals are replaced by fresh
+ *   observations rather than discarded evidence.
  */
-function onNavigation(
+function onCommittedNavigation(
   details: chrome.webNavigation.WebNavigationTransitionCallbackDetails,
 ): void {
   if (details.tabId < 0) {
@@ -701,9 +706,29 @@ function onNavigation(
   }).catch(() => errorBadge(details.tabId));
 }
 
-chrome.webNavigation.onCommitted.addListener(onNavigation);
-chrome.webNavigation.onHistoryStateUpdated.addListener(onNavigation);
-chrome.webNavigation.onReferenceFragmentUpdated.addListener(onNavigation);
+function onHistoryNavigation(
+  details: chrome.webNavigation.WebNavigationTransitionCallbackDetails,
+): void {
+  if (details.tabId < 0) {
+    return;
+  }
+  try {
+    chrome.tabs.sendMessage(
+      details.tabId,
+      { type: "CARDGUARD_RECHECK" },
+      { frameId: details.frameId },
+      () => {
+        void chrome.runtime.lastError;
+      },
+    );
+  } catch {
+    return;
+  }
+}
+
+chrome.webNavigation.onCommitted.addListener(onCommittedNavigation);
+chrome.webNavigation.onHistoryStateUpdated.addListener(onHistoryNavigation);
+chrome.webNavigation.onReferenceFragmentUpdated.addListener(onHistoryNavigation);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   void queueTabOperation(tabId, () => sessionRemove(stateKey(tabId))).catch(
