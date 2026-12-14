@@ -3,7 +3,7 @@ import {
   hasWeakCardMetadata,
   isCardFieldMetadata,
   type CardFieldMetadata,
-} from "../core";
+} from "../core/card-field";
 
 export function cardFieldMetadataFromElement(
   input: HTMLInputElement,
