@@ -680,13 +680,22 @@ installBeaconHook();
 installWebSocketHook();
 installImageHooks();
 
-try {
-  nativeDispatchEvent.call(
-    document,
-    new NativeCustomEvent("cardguard-hook-ready", {
-      detail: reportEventName,
-    }),
-  );
-} catch {
-  void 0;
+function announceReady(): void {
+  try {
+    nativeDispatchEvent.call(
+      document,
+      new NativeCustomEvent("cardguard-hook-ready", {
+        detail: reportEventName,
+      }),
+    );
+  } catch {
+    return;
+  }
 }
+
+// Initial announce (covers content scripts that load after the hook).
+announceReady();
+
+// Handshake: the isolated content script pings for readiness; re-announce
+// so a hook loaded before the content listener attached is still picked up.
+addListener(document, "cardguard-hook-ping", () => announceReady(), true);

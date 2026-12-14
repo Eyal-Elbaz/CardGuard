@@ -260,12 +260,19 @@ let workerAssessment: SignalScore | null = null;
 let inlineBadge: InlineBadgeController | null = null;
 let latestSnapshot: CardFieldSnapshot | null = null;
 
+// Handshake: ping the MAIN-world hook so it re-announces readiness even if
+// it loaded before this listener attached.
+document.dispatchEvent(new CustomEvent("cardguard-hook-ping"));
+
+let boundReportEvent: string | null = null;
 document.addEventListener("cardguard-hook-ready", (event) => {
   const eventName = (event as CustomEvent<unknown>).detail;
   if (
     typeof eventName === "string" &&
-    /^cardguard-report-[a-f0-9]{32}$/.test(eventName)
+    /^cardguard-report-[a-f0-9]{32}$/.test(eventName) &&
+    eventName !== boundReportEvent
   ) {
+    boundReportEvent = eventName;
     document.addEventListener(eventName, handleHookReport);
   }
 });
