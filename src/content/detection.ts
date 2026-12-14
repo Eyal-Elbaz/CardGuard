@@ -108,17 +108,38 @@ function isHidden(input: HTMLInputElement): boolean {
   return false;
 }
 
-function isOffscreen(rect: DOMRect, view: Window | null): boolean {
+/**
+ * Off-screen check in DOCUMENT coordinates (rect + scroll offsets), so a
+ * legitimate below-the-fold checkout (e.g. a form at margin-top:120vh) is
+ * not flagged — it is perfectly reachable by scrolling. Only fields at
+ * negative document coordinates or so far out that scrolling cannot reach
+ * them (beyond practical document extents) count as off-screen.
+ */
+function isOffscreen(
+  input: HTMLInputElement,
+  rect: DOMRect,
+  view: Window | null,
+): boolean {
   if (rect.width <= 0 || rect.height <= 0) {
     return false;
   }
+  const doc = input.ownerDocument;
+  const scrollX = view?.scrollX ?? doc.documentElement.scrollLeft ?? 0;
+  const scrollY = view?.scrollY ?? doc.documentElement.scrollTop ?? 0;
+  const docX = rect.left + scrollX;
+  const docY = rect.top + scrollY;
+  const docRight = docX + rect.width;
+  const docBottom = docY + rect.height;
 
-  return (
-    rect.bottom <= 0 ||
-    rect.right <= 0 ||
-    rect.top >= (view?.innerHeight ?? 0) ||
-    rect.left >= (view?.innerWidth ?? 0)
-  );
+  // Negative document coordinates: unreachable by scrolling.
+  if (docX < 0 || docY < 0 || docRight <= 0 || docBottom <= 0) {
+    return true;
+  }
+
+  // Beyond any plausible document extent: also unreachable. Use generous
+  // bounds (100k px) so long legitimate pages are never flagged.
+  const generousExtent = 100_000;
+  return docX > generousExtent || docY > generousExtent;
 }
 
 function parseBackgroundAlpha(value: string): number | null {
@@ -415,7 +436,7 @@ function analyzeField(
   const rect = input.getBoundingClientRect();
   const hidden = isHidden(input);
   const zeroSize = rect.width <= 0 || rect.height <= 0;
-  const offscreen = isOffscreen(rect, input.ownerDocument.defaultView);
+  const offscreen = isOffscreen(input, rect, input.ownerDocument.defaultView);
   const decision = assessOverlay(
     collectOverlaySamples(input, rect, input.ownerDocument.defaultView),
     trustedDomain,
@@ -579,6 +600,9 @@ function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   };
 }
 
+/** Hard cap on debounce delay: continuous mutations must not starve scans. */
+export const SCAN_MAX_WAIT_MS = 500;
+
 export function observeCardFields(
   onSnapshot: (snapshot: CardFieldSnapshot) => void,
   debounceMs = 80,
@@ -588,6 +612,7 @@ export function observeCardFields(
   let roots: SearchRoot[] = [];
   let rootsDirty = true;
   let timeout: number | undefined;
+  let firstScheduledAt: number | null = null;
   let stopped = false;
 
   const scan = (): void => {
@@ -624,10 +649,19 @@ export function observeCardFields(
   };
 
   function scheduleScan(): void {
+    const now = performance.now();
+    if (firstScheduledAt === null) {
+      firstScheduledAt = now;
+    }
     if (timeout !== undefined) {
       clearTimeout(timeout);
     }
-    timeout = window.setTimeout(scan, debounceMs);
+    const elapsed = now - firstScheduledAt;
+    const delay = elapsed >= SCAN_MAX_WAIT_MS ? 0 : debounceMs;
+    timeout = window.setTimeout(() => {
+      firstScheduledAt = null;
+      scan();
+    }, delay);
   }
 
   function scheduleScanOnMutations(

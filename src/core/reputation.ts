@@ -1,6 +1,7 @@
 import { toUnicode } from "punycode/";
 import brands from "./brands.json";
 import { registrableDomain } from "./domains";
+import { isPopularDomain } from "./popular-domains";
 import type { Signal } from "./scoring";
 
 interface Brand {
@@ -97,7 +98,9 @@ function isLookalikeDomain(domain: string): boolean {
 
   return brandList.some((brand) =>
     brandLabels(brand).some((brandLabel) => {
-      if (brandLabel.length < 4) {
+      // Short labels (visa, ebay, hp) are too ambiguous for edit-distance
+      // lookalike matching — "viva.com" must not warn because of "visa".
+      if (brandLabel.length < 5) {
         return false;
       }
       const distance = editDistance(skeleton, asciiSkeleton(brandLabel));
@@ -106,17 +109,38 @@ function isLookalikeDomain(domain: string): boolean {
   );
 }
 
+/**
+ * Payment acceptance marks shown at checkout. Merchants display Visa /
+ * Mastercard / PayPal / Stripe logos legitimately, so these names in
+ * logo alt text never count as brand impersonation.
+ */
+const paymentMarks = new Set(["visa", "mastercard", "paypal", "stripe"]);
+
+/**
+ * True when `text` mentions the brand as a whole word (or phrase). Word
+ * boundaries prevent substrings in other words ("apply" contains "apple"
+ * matching? No — but "pineapple" would) from firing.
+ */
+function mentionsBrandWord(text: string, brandName: string): boolean {
+  const escaped = brandName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+}
+
 function hasBrandMismatch(
   domain: string,
   title: string,
   logoAlts: readonly string[],
 ): boolean {
-  const content = [title, ...logoAlts].join(" ").toLocaleLowerCase();
   const lowerDomain = domain.toLowerCase();
 
   return brandList.some((brand) => {
-    const mentioned = content.includes(brand.name.toLocaleLowerCase());
-    if (!mentioned) {
+    const key = brand.name.toLowerCase();
+    // Payment marks in logo alts are legitimate acceptance logos.
+    const inTitle = mentionsBrandWord(title, brand.name);
+    const inLogos =
+      !paymentMarks.has(key) &&
+      logoAlts.some((alt) => mentionsBrandWord(alt, brand.name));
+    if (!inTitle && !inLogos) {
       return false;
     }
     return !brand.domains.includes(lowerDomain);
@@ -128,6 +152,7 @@ export function getPageReputationSignals(
   context: PageReputationContext,
 ): Signal[] {
   const signals: Signal[] = [];
+  const popular = isPopularDomain(domain);
 
   if (isLookalikeDomain(domain)) {
     signals.push("lookalike-domain");
@@ -135,10 +160,12 @@ export function getPageReputationSignals(
   if (hasBrandMismatch(domain, context.title, context.logoAlts)) {
     signals.push("brand-domain-mismatch");
   }
-  if (!context.hasSupportLinks) {
+  // Popular properties legitimately omit footer links and run promotions;
+  // those low-confidence heuristics are noise there.
+  if (!popular && !context.hasSupportLinks) {
     signals.push("missing-support-links");
   }
-  if (context.hasUrgencyText) {
+  if (!popular && context.hasUrgencyText) {
     signals.push("urgency-text");
   }
 

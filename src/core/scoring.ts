@@ -6,6 +6,7 @@ export type Signal =
   | "hidden-card-field"
   | "overlaid-card-field"
   | "cross-origin-card-payload"
+  | "same-domain-card-payload"
   | "typed-card-egress"
   | "domain-age-under-30-days"
   | "domain-age-under-90-days"
@@ -42,6 +43,7 @@ export const SIGNAL_SCORE_CONFIG = {
     "lookalike-domain": "high",
     "untrusted-iframe-origin": "medium",
     "cross-origin-card-payload": "medium",
+    "same-domain-card-payload": "medium",
     "insecure-form-action": "medium",
     "cross-origin-form-action": "medium",
     "brand-domain-mismatch": "medium",
@@ -63,6 +65,7 @@ export const SIGNAL_SCORE_CONFIG = {
     "lookalike-domain": 4,
     "untrusted-iframe-origin": 4,
     "cross-origin-card-payload": 4,
+    "same-domain-card-payload": 2,
     "insecure-form-action": 4,
     "cross-origin-form-action": 3,
     "brand-domain-mismatch": 3,

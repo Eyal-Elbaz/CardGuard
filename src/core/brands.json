@@ -1,8 +1,11 @@
 [
-  { "name": "Amazon", "domains": ["amazon.com", "amazon.co.uk"] },
+  {
+    "name": "Amazon",
+    "domains": ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.es", "amazon.it", "amazon.co.jp", "amazon.ca", "amazon.com.au", "amazon.in", "amazon.com.br", "amazon.nl", "amazon.se", "amazon.pl", "amazon.ae", "amazon.sa", "amazon.com.mx", "amazon.cn", "amazon.sg", "amazon.eg"]
+  },
   { "name": "Apple", "domains": ["apple.com"] },
-  { "name": "eBay", "domains": ["ebay.com"] },
-  { "name": "Google", "domains": ["google.com", "google.co.uk"] },
+  { "name": "eBay", "domains": ["ebay.com", "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.com.au", "ebay.ca"] },
+  { "name": "Google", "domains": ["google.com", "google.co.uk", "google.de", "google.fr"] },
   { "name": "Mastercard", "domains": ["mastercard.com"] },
   { "name": "Microsoft", "domains": ["microsoft.com"] },
   { "name": "Netflix", "domains": ["netflix.com"] },

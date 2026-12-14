@@ -16,6 +16,8 @@ const reasonLabels: Record<Signal, string> = {
   "hidden-card-field": "A card field is hidden or outside the visible page.",
   "overlaid-card-field": "Another element covers a card field.",
   "cross-origin-card-payload": "Card-like data is sent to another site.",
+  "same-domain-card-payload":
+    "Card-like data is sent to a same-domain endpoint (possibly a compromised first-party checkout).",
   "typed-card-egress": "Typed card data appears to leave this page.",
   "domain-age-under-30-days":
     "This domain appears to be less than 30 days old.",

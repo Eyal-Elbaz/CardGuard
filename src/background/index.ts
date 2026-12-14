@@ -26,7 +26,7 @@ import {
   type DomainAgeCache,
   type SafeBrowsingCache,
 } from "./reputation";
-import { emitTestLog, type CardGuardTestEntry } from "./test-bridge";
+import { emitTestFields, emitTestLog, type CardGuardTestEntry } from "./test-bridge";
 import { checkDnsSanity } from "./dns-check";
 import {
   buildFeatureVector,
@@ -178,6 +178,48 @@ interface ContentSignalMessage {
   signals: unknown;
   hasCardField?: unknown;
   destination?: string;
+  fields?: unknown;
+  activity?: unknown;
+  scanDurationMs?: unknown;
+}
+
+function isActivity(value: unknown): value is {
+  lastActivity: "blur" | "submit" | "pagehide" | null;
+  elapsedMs: number | null;
+  channel: string;
+} {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const activity = value as Record<string, unknown>;
+  const activities = ["blur", "submit", "pagehide"];
+  return (
+    (activity.lastActivity === null ||
+      (typeof activity.lastActivity === "string" && activities.includes(activity.lastActivity))) &&
+    (activity.elapsedMs === null ||
+      (typeof activity.elapsedMs === "number" && Number.isFinite(activity.elapsedMs) && activity.elapsedMs >= 0)) &&
+    typeof activity.channel === "string"
+  );
+}
+
+const FRAME_CONTEXTS = new Set(["top-level", "iframe"]);
+
+function isFieldMeta(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const field = value as Record<string, unknown>;
+  return (
+    typeof field.frame === "string" &&
+    FRAME_CONTEXTS.has(field.frame) &&
+    (field.iframeOrigin === null || typeof field.iframeOrigin === "string") &&
+    typeof field.hidden === "boolean" &&
+    typeof field.zeroSize === "boolean" &&
+    typeof field.offscreen === "boolean" &&
+    typeof field.overlaid === "boolean" &&
+    Array.isArray(field.signals) &&
+    field.signals.every((signal) => typeof signal === "string")
+  );
 }
 
 interface FrameDetachedMessage {
@@ -193,6 +235,7 @@ const signalValues: readonly Signal[] = [
   "hidden-card-field",
   "overlaid-card-field",
   "cross-origin-card-payload",
+  "same-domain-card-payload",
   "typed-card-egress",
   "domain-age-under-30-days",
   "domain-age-under-90-days",
@@ -578,6 +621,9 @@ async function updateFromContent(
   signals: readonly Signal[],
   hasCardField: boolean,
   destination?: string,
+  fields?: unknown,
+  activity?: unknown,
+  scanDurationMs?: unknown,
 ): Promise<void> {
   const settings = await getSettings();
   const domain = getRegistrableDomain(pageUrl);
@@ -615,11 +661,23 @@ async function updateFromContent(
     await maybeApplyMlRisk(tabId, pageUrl, settings, tabStateSignals(postState));
   }
 
+  if (kind === "dom" && Array.isArray(fields) && fields.every(isFieldMeta)) {
+    emitTestFields(
+      tabId,
+      frameId,
+      fields,
+      typeof scanDurationMs === "number" && Number.isFinite(scanDurationMs)
+        ? scanDurationMs
+        : undefined,
+    );
+  }
+
   // Network-derived signals carry the observed request destination in the
   // test log (the aggregated entry above records the page origin).
   if (kind === "network" && signals.length > 0) {
     const requestDestination = canonicalOrigin(destination);
     if (requestDestination) {
+      const validActivity = isActivity(activity) ? activity : undefined;
       emitTestLog(
         [...new Set(signals)].map((ruleId) => ({
           ruleId,
@@ -627,9 +685,11 @@ async function updateFromContent(
             ruleId === "typed-card-egress"
               ? ("danger" as const)
               : ("warn" as const),
-          channel: "network",
+          channel: validActivity?.channel ?? "network",
           destination: requestDestination,
           redactedPan: null,
+          lastActivity: validActivity?.lastActivity ?? null,
+          elapsedMs: validActivity?.elapsedMs ?? null,
           ts: Date.now(),
         })),
       );
@@ -692,12 +752,23 @@ function handleWebRequest(
   if (
     !initiatorOrigin ||
     !destinationOrigin ||
-    initiatorOrigin === destinationOrigin ||
     isKnownProcessorOrigin(destinationOrigin) ||
     !requestHasCardLikePayload(details.requestBody)
   ) {
     return undefined;
   }
+
+  // Same registrable domain = first-party-ish (lower weight, not exempt);
+  // exact-origin generic payloads were previously ignored entirely.
+  const initiatorDomain = getRegistrableDomain(details.initiator);
+  const destinationDomain = getRegistrableDomain(details.url);
+  const sameDomain =
+    initiatorDomain !== null &&
+    destinationDomain !== null &&
+    initiatorDomain === destinationDomain;
+  const signal: Signal = sameDomain
+    ? "same-domain-card-payload"
+    : "cross-origin-card-payload";
 
   const pageDomain = getRegistrableDomain(details.initiator);
   void getSettings()
@@ -707,7 +778,7 @@ function handleWebRequest(
       }
       emitTestLog([
         {
-          ruleId: "cross-origin-card-payload",
+          ruleId: signal,
           severity: "warn",
           channel: "webRequest",
           destination: destinationOrigin,
@@ -717,9 +788,7 @@ function handleWebRequest(
       ]);
       await queueTabOperation(details.tabId, async () => {
         const state = await readTabState(details.tabId);
-        const next = applyNetworkObservation(state, [
-          "cross-origin-card-payload",
-        ]);
+        const next = applyNetworkObservation(state, [signal]);
         await writeTabState(
           details.tabId,
           next,
@@ -801,6 +870,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     signals,
     message.hasCardField === true,
     message.destination,
+    message.fields,
+    message.activity,
+    message.scanDurationMs,
   ).then(
     () => sendResponse({ ok: true }),
     () => {
@@ -818,11 +890,16 @@ chrome.webRequest.onBeforeRequest.addListener(
 );
 
 /**
- * Top-frame navigation resets all evidence for the tab. A navigated iframe
- * only resets its own DOM snapshot; network observations of the page stay
- * until the top-level page changes.
+ * Navigation lifecycle:
+ * - `onCommitted` for the top frame is a real document change: clear all
+ *   tab state. For a subframe it clears only that frame's DOM snapshot
+ *   (network evidence of the page survives).
+ * - History/fragment updates are same-document changes (SPA route changes):
+ *   keep network and hook evidence intact and ask content scripts to resend
+ *   their current DOM snapshot so stale DOM signals are replaced by fresh
+ *   observations rather than discarded evidence.
  */
-function onNavigation(
+function onCommittedNavigation(
   details: chrome.webNavigation.WebNavigationTransitionCallbackDetails,
 ): void {
   if (details.tabId < 0) {
@@ -838,9 +915,29 @@ function onNavigation(
   }).catch(() => errorBadge(details.tabId));
 }
 
-chrome.webNavigation.onCommitted.addListener(onNavigation);
-chrome.webNavigation.onHistoryStateUpdated.addListener(onNavigation);
-chrome.webNavigation.onReferenceFragmentUpdated.addListener(onNavigation);
+function onHistoryNavigation(
+  details: chrome.webNavigation.WebNavigationTransitionCallbackDetails,
+): void {
+  if (details.tabId < 0) {
+    return;
+  }
+  try {
+    chrome.tabs.sendMessage(
+      details.tabId,
+      { type: "CARDGUARD_RECHECK" },
+      { frameId: details.frameId },
+      () => {
+        void chrome.runtime.lastError;
+      },
+    );
+  } catch {
+    return;
+  }
+}
+
+chrome.webNavigation.onCommitted.addListener(onCommittedNavigation);
+chrome.webNavigation.onHistoryStateUpdated.addListener(onHistoryNavigation);
+chrome.webNavigation.onReferenceFragmentUpdated.addListener(onHistoryNavigation);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   mlSessions.delete(tabId);
