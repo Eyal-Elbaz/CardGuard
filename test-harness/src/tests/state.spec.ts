@@ -71,6 +71,33 @@ test.describe("state management", () => {
     await page.close();
   });
 
+  test("D01b history navigation keeps network evidence, DOM re-sends", async () => {
+    const world = await getWorld();
+    const page = await world.session.context.newPage();
+    await page.goto(fixtureUrl("skimmers/t01-query-param.html", { tab: "d01b", pan: PAN_VISA }));
+    await page.waitForFunction(() => window.__cgReady === true);
+    await page.locator("#card").fill(PAN_VISA);
+    await page.locator("#go").click();
+    await expectAlert(world.capture, { ruleId: "typed-card-egress", severity: "danger" });
+
+    const tabId = await tabIdForUrl(
+      world.session.worker,
+      fixtureUrl("skimmers/t01-query-param.html", { tab: "d01b" }),
+    );
+
+    // SPA-style same-document navigation: network evidence must survive.
+    await page.evaluate(() => history.pushState({}, "", "/checkout/step-2"));
+    await page.waitForTimeout(800);
+
+    const state = (await tabState(world.session.worker, tabId)) as {
+      network?: string[];
+      dom?: Record<string, string[]>;
+    } | null;
+    expect(state).not.toBeNull();
+    expect(state?.network ?? []).toContain("typed-card-egress");
+    await page.close();
+  });
+
   test("D02 tab close/reopen starts fresh", async () => {
     const world = await getWorld();
     const first = await world.session.context.newPage();
