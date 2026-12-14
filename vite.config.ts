@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
       outDir: resolve(__dirname, "dist", browser),
     },
     test: {
-      include: ["tests/**/*.test.ts"],
+      include: ["tests/**/*.test.ts", "ml/**/*.test.ts"],
     },
   };
 });

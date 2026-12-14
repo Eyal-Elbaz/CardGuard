@@ -28,6 +28,122 @@ import {
 } from "./reputation";
 import { emitTestFields, emitTestLog, type CardGuardTestEntry } from "./test-bridge";
 import { checkDnsSanity } from "./dns-check";
+import {
+  buildFeatureVector,
+  createSession,
+  type NetworkObservation,
+  type SessionState,
+} from "../../ml/features/extractor";
+import {
+  isMlAvailable,
+  loadModel,
+  scoreFeatures,
+} from "../../ml/inference/scorer";
+import thresholdsData from "../../ml/model/thresholds.json";
+
+/**
+ * ML Stage-2 integration. The deterministic Stage-1 heuristics remain the
+ * fast path and authoritative safety net; ML only runs when enabled in
+ * settings, only *adds* the advisory `ml-risk` signal, and can never lower
+ * severity or override high-confidence evidence.
+ */
+const ML_PASSIVE_THRESHOLD =
+  (thresholdsData as { passiveBelow?: number }).passiveBelow ?? 0.7;
+
+const mlSessions = new Map<number, SessionState>();
+let mlModelLoading: Promise<boolean> | null = null;
+
+async function ensureMlModel(): Promise<boolean> {
+  if (isMlAvailable()) {
+    return true;
+  }
+  mlModelLoading ??= (async () => {
+    try {
+      const url = chrome.runtime.getURL("ml/model/skimmer-rf.json");
+      const response = await fetch(url);
+      if (!response.ok) {
+        return false;
+      }
+      const artifact = (await response.json()) as {
+        featureNames: string[];
+        treeJson: string;
+      };
+      return loadModel(artifact);
+    } catch {
+      return false;
+    }
+  })();
+  return mlModelLoading;
+}
+
+function recordNetworkEvent(
+  tabId: number,
+  event: NetworkObservation,
+  pageUrl: string | undefined,
+): void {
+  let session = mlSessions.get(tabId);
+  if (!session) {
+    session = createSession(pageUrl ?? "");
+    mlSessions.set(tabId, session);
+  }
+  session.events.push(event);
+  try {
+    const host = new URL(event.destination).hostname;
+    session.uniqueDestinations.add(host);
+  } catch {
+    // Non-URL destinations contribute no domain features.
+  }
+  session.totalBytes += event.bytesOut + event.bytesIn;
+  if (event.channel !== "same-origin") {
+    session.crossOriginBytes += event.bytesOut;
+  }
+}
+
+async function maybeApplyMlRisk(
+  tabId: number,
+  pageUrl: string | undefined,
+  settings: CardGuardSettings,
+  currentSignals: readonly Signal[],
+): Promise<void> {
+  if (!settings.mlScoringEnabled) {
+    return;
+  }
+  // Stage-1 hard rules already fired strongly: ML adds nothing.
+  if (
+    currentSignals.includes("typed-card-egress") ||
+    currentSignals.includes("blocklisted-domain") ||
+    currentSignals.includes("safe-browsing-match") ||
+    currentSignals.includes("denylisted-domain")
+  ) {
+    return;
+  }
+  const session = mlSessions.get(tabId);
+  if (!session || session.events.length === 0) {
+    return;
+  }
+  if (!(await ensureMlModel())) {
+    return;
+  }
+  const score = scoreFeatures(buildFeatureVector(session));
+  if (!score || score.probability < ML_PASSIVE_THRESHOLD) {
+    return;
+  }
+  emitTestLog([
+    {
+      ruleId: "ml-risk",
+      severity: "warn",
+      channel: "ml",
+      destination: canonicalOrigin(pageUrl ?? "") ?? null,
+      redactedPan: null,
+      ts: Date.now(),
+    },
+  ]);
+  await queueTabOperation(tabId, async () => {
+    const state = await readTabState(tabId);
+    const next = applyNetworkObservation(state, ["ml-risk"]);
+    await writeTabState(tabId, next, settings, pageUrl);
+  });
+}
 
 function toTestEntries(
   score: SignalScore,
@@ -129,6 +245,7 @@ const signalValues: readonly Signal[] = [
   "safe-browsing-match",
   "denylisted-domain",
   "dns-anomaly",
+  "ml-risk",
   "missing-support-links",
   "urgency-text",
 ];
@@ -524,6 +641,26 @@ async function updateFromContent(
     await writeTabState(tabId, next, settings, pageUrl);
   });
 
+  if (kind === "network" && destination) {
+    recordNetworkEvent(
+      tabId,
+      {
+        destination,
+        bytesOut: 0,
+        bytesIn: 0,
+        payloadBytes: 0,
+        urlBytes: destination.length,
+        channel: "network",
+        panFingerprint: signals.includes("typed-card-egress"),
+        encoded: signals.includes("cross-origin-card-payload"),
+        ts: Date.now(),
+      },
+      pageUrl,
+    );
+    const postState = await readTabState(tabId);
+    await maybeApplyMlRisk(tabId, pageUrl, settings, tabStateSignals(postState));
+  }
+
   if (kind === "dom" && Array.isArray(fields) && fields.every(isFieldMeta)) {
     emitTestFields(
       tabId,
@@ -803,6 +940,7 @@ chrome.webNavigation.onHistoryStateUpdated.addListener(onHistoryNavigation);
 chrome.webNavigation.onReferenceFragmentUpdated.addListener(onHistoryNavigation);
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  mlSessions.delete(tabId);
   void queueTabOperation(tabId, () => sessionRemove(stateKey(tabId))).catch(
     () => undefined,
   );

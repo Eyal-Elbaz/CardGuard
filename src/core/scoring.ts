@@ -16,6 +16,7 @@ export type Signal =
   | "safe-browsing-match"
   | "denylisted-domain"
   | "dns-anomaly"
+  | "ml-risk"
   | "missing-support-links"
   | "urgency-text";
 
@@ -36,6 +37,7 @@ export const SIGNAL_SCORE_CONFIG = {
     "safe-browsing-match": "high",
     "denylisted-domain": "high",
     "dns-anomaly": "medium",
+    "ml-risk": "medium",
     "hidden-card-field": "high",
     "overlaid-card-field": "high",
     "lookalike-domain": "high",
@@ -57,6 +59,7 @@ export const SIGNAL_SCORE_CONFIG = {
     "safe-browsing-match": 5,
     "denylisted-domain": 5,
     "dns-anomaly": 4,
+    "ml-risk": 3,
     "hidden-card-field": 4,
     "overlaid-card-field": 3,
     "lookalike-domain": 4,

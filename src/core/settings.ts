@@ -6,6 +6,7 @@ export interface CardGuardSettings {
   blocklistsEnabled: boolean;
   heuristicsEnabled: boolean;
   dnsCheckEnabled: boolean;
+  mlScoringEnabled: boolean;
   allowlist: string[];
   denylist: string[];
   sensitivity: number;
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS: CardGuardSettings = {
   blocklistsEnabled: true,
   heuristicsEnabled: true,
   dnsCheckEnabled: false,
+  mlScoringEnabled: false,
   allowlist: [],
   denylist: [],
   sensitivity: 50,
@@ -61,6 +63,7 @@ export function normalizeSettings(value: unknown): CardGuardSettings {
     blocklistsEnabled: settings.blocklistsEnabled !== false,
     heuristicsEnabled: settings.heuristicsEnabled !== false,
     dnsCheckEnabled: settings.dnsCheckEnabled === true,
+    mlScoringEnabled: settings.mlScoringEnabled === true,
     allowlist: normalizeDomainList(settings.allowlist),
     denylist: normalizeDomainList(settings.denylist),
     sensitivity,

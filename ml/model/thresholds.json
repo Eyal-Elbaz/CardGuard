@@ -1,0 +1,6 @@
+{
+  "description": "ML alert bands calibrated on the validation split (ml/train). Never tuned to the test split or CI outcomes.",
+  "silentBelow": 0.4,
+  "passiveBelow": 0.7,
+  "note": "0.0-0.4 silent, 0.4-0.7 passive warning, 0.7-1.0 active alert."
+}

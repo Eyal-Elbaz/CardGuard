@@ -207,6 +207,16 @@
           the registrable domain only. Off by default.
         </p>
         <p id="dns-status" role="status"></p>
+        <label
+          ><input id="ml-scoring" type="checkbox" /> On-device ML risk scoring
+          (Stage-2 advisory; heuristics remain authoritative; off by
+          default)</label
+        >
+        <p class="helper">
+          Runs a small on-device tree ensemble over aggregated session
+          features. No data leaves the device. ML can only add a warning —
+          it never lowers heuristic severity or overrides strong evidence.
+        </p>
       </section>
       <section>
         <h2>Domain lists</h2>

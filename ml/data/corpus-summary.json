@@ -1,0 +1,7 @@
+{
+  "generatedAt": "deterministic (seeded)",
+  "train": 658,
+  "validation": 141,
+  "test": 321,
+  "note": "Synthetic feature-space corpus. No real PANs. Held-out includes unseen variants."
+}
