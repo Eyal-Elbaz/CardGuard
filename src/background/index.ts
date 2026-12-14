@@ -119,6 +119,7 @@ const signalValues: readonly Signal[] = [
   "hidden-card-field",
   "overlaid-card-field",
   "cross-origin-card-payload",
+  "same-domain-card-payload",
   "typed-card-egress",
   "domain-age-under-30-days",
   "domain-age-under-90-days",
@@ -614,12 +615,23 @@ function handleWebRequest(
   if (
     !initiatorOrigin ||
     !destinationOrigin ||
-    initiatorOrigin === destinationOrigin ||
     isKnownProcessorOrigin(destinationOrigin) ||
     !requestHasCardLikePayload(details.requestBody)
   ) {
     return undefined;
   }
+
+  // Same registrable domain = first-party-ish (lower weight, not exempt);
+  // exact-origin generic payloads were previously ignored entirely.
+  const initiatorDomain = getRegistrableDomain(details.initiator);
+  const destinationDomain = getRegistrableDomain(details.url);
+  const sameDomain =
+    initiatorDomain !== null &&
+    destinationDomain !== null &&
+    initiatorDomain === destinationDomain;
+  const signal: Signal = sameDomain
+    ? "same-domain-card-payload"
+    : "cross-origin-card-payload";
 
   const pageDomain = getRegistrableDomain(details.initiator);
   void getSettings()
@@ -629,7 +641,7 @@ function handleWebRequest(
       }
       emitTestLog([
         {
-          ruleId: "cross-origin-card-payload",
+          ruleId: signal,
           severity: "warn",
           channel: "webRequest",
           destination: destinationOrigin,
@@ -639,9 +651,7 @@ function handleWebRequest(
       ]);
       await queueTabOperation(details.tabId, async () => {
         const state = await readTabState(details.tabId);
-        const next = applyNetworkObservation(state, [
-          "cross-origin-card-payload",
-        ]);
+        const next = applyNetworkObservation(state, [signal]);
         await writeTabState(
           details.tabId,
           next,
