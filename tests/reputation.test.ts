@@ -156,9 +156,9 @@ describe("reputation lookups", () => {
     expect(old.signals).toEqual([]);
   });
 
-  it("sends hash prefixes of both canonical schemes instead of the domain or URL", async () => {
-    const httpsHash = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
-    const httpHash = Uint8Array.from({ length: 32 }, (_, index) => index + 2);
+  it("sends hash prefixes of scheme-less host expressions instead of the domain or URL", async () => {
+    const rootHash = Uint8Array.from({ length: 32 }, (_, index) => index + 1);
+    const otherHash = Uint8Array.from({ length: 32 }, (_, index) => index + 2);
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const requestUrl = new URL(String(input));
       expect(requestUrl.pathname).toBe("/v1/hashes:search");
@@ -167,12 +167,11 @@ describe("reputation lookups", () => {
 
       const hashPrefix = requestUrl.searchParams.get("hashPrefix");
       if (
-        hashPrefix ===
-        Buffer.from(httpsHash.slice(0, 4)).toString("base64url")
+        hashPrefix === Buffer.from(rootHash.slice(0, 4)).toString("base64url")
       ) {
         return new Response(
           JSON.stringify({
-            threats: [{ hash: Buffer.from(httpsHash).toString("base64") }],
+            threats: [{ hash: Buffer.from(rootHash).toString("base64") }],
           }),
           { status: 200 },
         );
@@ -184,25 +183,25 @@ describe("reputation lookups", () => {
       querySafeBrowsingHashPrefix("example.net", "test-key", {
         fetcher: fetcher as typeof fetch,
         digest: async (input) =>
-          new TextDecoder().decode(input).startsWith("http://")
-            ? httpHash
-            : httpsHash,
+          new TextDecoder().decode(input) === "example.net/"
+            ? rootHash
+            : otherHash,
       }),
     ).resolves.toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it("checks the http-scheme canonical URL when https has no match", async () => {
-    const httpHash = Uint8Array.from({ length: 32 }, (_, index) => index + 3);
+  it("checks parent-host suffixes when only a subdomain is known", async () => {
+    const parentHash = Uint8Array.from({ length: 32 }, () => 7);
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const requestUrl = new URL(String(input));
       if (
         requestUrl.searchParams.get("hashPrefix") ===
-        Buffer.from(httpHash.slice(0, 4)).toString("base64url")
+        Buffer.from(parentHash.slice(0, 4)).toString("base64url")
       ) {
         return new Response(
           JSON.stringify({
-            threats: [{ hash: Buffer.from(httpHash).toString("base64") }],
+            threats: [{ hash: Buffer.from(parentHash).toString("base64") }],
           }),
           { status: 200 },
         );
@@ -211,15 +210,39 @@ describe("reputation lookups", () => {
     });
 
     await expect(
-      querySafeBrowsingHashPrefix("example.net", "test-key", {
+      querySafeBrowsingHashPrefix("shop.example.com", "test-key", {
         fetcher: fetcher as typeof fetch,
         digest: async (input) =>
-          new TextDecoder().decode(input).startsWith("http://")
-            ? httpHash
+          new TextDecoder().decode(input) === "example.com/"
+            ? parentHash
             : Uint8Array.from({ length: 32 }, () => 9),
       }),
     ).resolves.toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("matches a known SHA-256 vector for the scheme-less expression 'example.com/'", async () => {
+    // SHA-256("example.com/") — independently computed reference vector.
+    const KNOWN = Buffer.from(
+      "c9mG4AkGXxgsELy2pF2z1u2pSY+JMGVK8mU/ipOM2AE=",
+      "base64",
+    );
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const requestUrl = new URL(String(input));
+      expect(requestUrl.searchParams.get("hashPrefix")).toBe(
+        KNOWN.slice(0, 4).toString("base64url"),
+      );
+      return new Response(
+        JSON.stringify({ threats: [{ hash: KNOWN.toString("base64") }] }),
+        { status: 200 },
+      );
+    });
+
+    await expect(
+      querySafeBrowsingHashPrefix("example.com", "test-key", {
+        fetcher: fetcher as typeof fetch,
+      }),
+    ).resolves.toBe(true);
   });
 
   it("checks bundled blocklists locally and skips all checks for trusted domains", async () => {

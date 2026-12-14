@@ -266,12 +266,36 @@ async function queryHashPrefix(
 }
 
 /**
- * Checks the canonical domain-root URL over both schemes against Google Web
- * Risk. Privacy constraint: only the registrable domain reaches Google, never
- * the page URL. This limits coverage to threats registered at the domain root
- * in either scheme; threat entries scoped to deeper paths cannot be found
- * without sending full URLs, which CardGuard does not do. The limitation is
- * documented in README.md and docs/THREAT_MODEL.md.
+ * Canonical host expressions for Web Risk lookup: the host itself plus every
+ * parent-host suffix, WITHOUT a scheme (e.g. for
+ * `shop.example.com`: `shop.example.com/`, `example.com/`). Scheme-less
+ * canonicalization matches how Google canonicalizes host expressions, and
+ * parent suffixes catch threats registered at the registrable domain when
+ * only a subdomain is known. Privacy constraint: only hosts are hashed,
+ * never paths or full page URLs; path-scoped threat entries remain out of
+ * reach (documented in README.md and docs/THREAT_MODEL.md).
+ */
+export function webRiskExpressions(host: string): string[] {
+  const labels = host.toLowerCase().split(".").filter(Boolean);
+  const expressions: string[] = [];
+  for (let index = 0; index < labels.length; index += 1) {
+    // Skip bare public-suffix tails single-label like "com".
+    if (labels.length - index < 2) {
+      continue;
+    }
+    expressions.push(`${labels.slice(index).join(".")}/`);
+  }
+  // The registrable domain itself is always included.
+  const registrable = registrableDomain(host);
+  if (registrable && !expressions.includes(`${registrable}/`)) {
+    expressions.push(`${registrable}/`);
+  }
+  return expressions;
+}
+
+/**
+ * Checks every canonical host expression (host + parent suffixes, no
+ * scheme) against Google Web Risk.
  */
 export async function querySafeBrowsingHashPrefix(
   domain: string,
@@ -281,14 +305,17 @@ export async function querySafeBrowsingHashPrefix(
   const fetcher = dependencies.fetcher ?? fetch;
   const digest = dependencies.digest ?? defaultDigest;
 
-  for (const scheme of ["https", "http"] as const) {
-    const canonicalUrl = `${scheme}://${domain}/`;
-    const fullHash = await digest(new TextEncoder().encode(canonicalUrl));
+  for (const expression of webRiskExpressions(domain)) {
+    const fullHash = await digest(new TextEncoder().encode(expression));
     if (await queryHashPrefix(fullHash, apiKey, fetcher)) {
       return true;
     }
   }
-  return false;
+  // Back-compat: also check the scheme-ful https root (some entries).
+  const httpsHash = await digest(
+    new TextEncoder().encode(`https://${domain}/`),
+  );
+  return queryHashPrefix(httpsHash, apiKey, fetcher);
 }
 
 async function getSafeBrowsingMatch(
