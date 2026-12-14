@@ -137,3 +137,21 @@ export function extractCandidates(payload: string): string[] {
 
   return [...candidates];
 }
+
+/**
+ * Extracts candidates from an oversized text body by scanning its head and
+ * tail windows. A card number at either end (common append/prepend body
+ * shapes) is still found; a number split across the omitted middle is not.
+ */
+export function extractCandidatesHeadTail(
+  payload: string,
+  headBytes: number,
+  tailBytes: number,
+): string[] {
+  if (payload.length <= headBytes + tailBytes) {
+    return extractCandidates(payload);
+  }
+  const head = payload.slice(0, headBytes);
+  const tail = payload.slice(payload.length - tailBytes);
+  return [...new Set([...extractCandidates(head), ...extractCandidates(tail)])];
+}
