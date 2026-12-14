@@ -283,6 +283,65 @@ describe("local page reputation", () => {
       }),
     ).toEqual(["missing-support-links", "urgency-text"]);
   });
+
+  it("does not warn for real Amazon ccTLDs", () => {
+    const context = {
+      title: "Online shop",
+      logoAlts: ["Amazon logo"],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    };
+    expect(getPageReputationSignals("amazon.de", context)).not.toContain(
+      "brand-domain-mismatch",
+    );
+    expect(getPageReputationSignals("amazon.de", context)).not.toContain(
+      "lookalike-domain",
+    );
+    expect(getPageReputationSignals("amazon.fr", context)).not.toContain(
+      "brand-domain-mismatch",
+    );
+  });
+
+  it("does not flag viva.com as a visa lookalike (short-label exclusion)", () => {
+    const signals = getPageReputationSignals("viva.com", {
+      title: "Viva",
+      logoAlts: [],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    });
+    expect(signals).not.toContain("lookalike-domain");
+  });
+
+  it("does not warn for apply.com (substring of 'apple' is not a mention)", () => {
+    const signals = getPageReputationSignals("apply.com", {
+      title: "Apply now for credit",
+      logoAlts: [],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    });
+    expect(signals).not.toContain("brand-domain-mismatch");
+  });
+
+  it("does not warn for Visa/Mastercard payment logos on arbitrary merchants", () => {
+    const signals = getPageReputationSignals("merchant.example", {
+      title: "Acme Shop",
+      logoAlts: ["Visa", "Mastercard", "PayPal", "Stripe accepted"],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    });
+    expect(signals).not.toContain("brand-domain-mismatch");
+  });
+
+  it("suppresses support/urgency heuristics on bundled popular domains", () => {
+    const signals = getPageReputationSignals("amazon.com", {
+      title: "Amazon",
+      logoAlts: [],
+      hasSupportLinks: false,
+      hasUrgencyText: true,
+    });
+    expect(signals).not.toContain("missing-support-links");
+    expect(signals).not.toContain("urgency-text");
+  });
 });
 
 class MapAgeCache implements DomainAgeCache {

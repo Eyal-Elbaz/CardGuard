@@ -8,6 +8,7 @@ export {
 export { luhn, looksLikeCardNumber } from "./cards";
 export { registrableDomain } from "./domains";
 export { isKnownDomain } from "./known-domains";
+export { isPopularDomain } from "./popular-domains";
 export {
   assessOverlay,
   type OverlayAssessment,
