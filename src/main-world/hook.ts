@@ -588,15 +588,26 @@ function installImageHooks(): void {
   }
 }
 
+/** The real event target, un-retargeted for shadow-DOM inputs. */
+function composedInputTarget(event: Event): HTMLInputElement | null {
+  const path = event.composedPath();
+  const first = path[0];
+  return first instanceof NativeInputElement ? first : null;
+}
+
 function installTypedInputTracking(): void {
   addListener(
     document,
     "input",
     (event) => {
-      if (!event.isTrusted || !(event.target instanceof NativeInputElement)) {
+      if (!event.isTrusted) {
         return;
       }
-      rememberTypedInput(event.target);
+      const input = composedInputTarget(event);
+      if (!input) {
+        return;
+      }
+      rememberTypedInput(input);
     },
     true,
   );
@@ -605,10 +616,13 @@ function installTypedInputTracking(): void {
     document,
     "blur",
     (event) => {
-      if (!event.isTrusted || !(event.target instanceof NativeInputElement)) {
+      if (!event.isTrusted) {
         return;
       }
-      const input = event.target;
+      const input = composedInputTarget(event);
+      if (!input) {
+        return;
+      }
       if (isCardInput(input)) {
         rememberTypedInput(input);
         recordActivity("blur");
