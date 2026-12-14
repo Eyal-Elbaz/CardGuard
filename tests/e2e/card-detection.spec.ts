@@ -244,6 +244,19 @@ test("drops DOM signals after the card fields are removed", async () => {
   await page.close();
 });
 
+test("does not flag a below-the-fold card form as off-screen", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "below-fold-checkout.html");
+
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBe(1);
+  const scan = await latestScan(page);
+  expect(scan?.fields[0]).toMatchObject({ offscreen: false, hidden: false });
+  expect(scan?.signals).not.toContain("hidden-card-field");
+  await page.close();
+});
+
 test("does not flag decorative UI on a trusted domain (regression: app-style checkout FPs)", async () => {
   const page = await context.newPage();
   // Served locally but on a host whose registrable domain is in the bundled

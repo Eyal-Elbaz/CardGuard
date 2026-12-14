@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Below-the-fold checkout</title>
+    <style>
+      body { margin: 0; }
+      /* Legitimate long page: the card form sits 120vh down, reachable by
+         scrolling. It must NOT be treated as an off-screen skimmer field. */
+      form.spacer { margin-top: 120vh; }
+    </style>
+  </head>
+  <body>
+    <p>Shopping content…</p>
+    <form class="spacer" action="/pay" method="post">
+      <label for="cc">Card number</label>
+      <input id="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <button type="submit">Pay</button>
+    </form>
+    <footer>
+      <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+      <a href="/terms">Terms</a>
+    </footer>
+  </body>
+</html>
