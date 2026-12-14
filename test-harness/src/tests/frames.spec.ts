@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectAlert, expectNoAlert } from "../assertions/risk-score";
 import { fixtureUrl, getWorld, resetHarness } from "./harness-world";
-import { PAN_VISA } from "./helpers";
 
 /**
  * Frame & processor handling suite (C01-C08). Processor frame origins are
