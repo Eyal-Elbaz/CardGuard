@@ -10,6 +10,21 @@ import {
   type InlineBadgeController,
 } from "../ui/inline-badge";
 
+declare const __CARDGUARD_TEST__: boolean;
+
+/**
+ * Test-only DOM events. In release builds every `cardguard:*` dispatch is
+ * dead code (the build-time flag is false and Rollup eliminates it), so
+ * page scripts can never observe or influence extension telemetry. E2E
+ * suites read state through the extension (storage.session) instead.
+ */
+function dispatchTestEvent(name: string, detail?: unknown): void {
+  if (!__CARDGUARD_TEST__) {
+    return;
+  }
+  document.dispatchEvent(new CustomEvent(name, detail === undefined ? undefined : { detail }));
+}
+
 interface HookReport {
   destinationOrigin: string;
   channel: "fetch" | "xhr" | "beacon" | "websocket" | "image";
@@ -124,11 +139,24 @@ function validateHookReport(value: unknown): HookReport | null {
 
 type MessageKind = "dom" | "network";
 
+interface FieldMeta {
+  frame: "top-level" | "iframe";
+  iframeOrigin: string | null;
+  hidden: boolean;
+  zeroSize: boolean;
+  offscreen: boolean;
+  overlaid: boolean;
+  signals: string[];
+}
+
 function sendSignals(
   signalList: readonly Signal[],
   kind: MessageKind,
   hasCardField = false,
   destination?: string,
+  fields?: FieldMeta[],
+  activity?: { lastActivity: HookReport["lastActivity"]; elapsedMs: number | null; channel: HookReport["channel"] },
+  scanDurationMs?: number,
 ): void {
   // DOM snapshots are always sent, even when empty: an empty snapshot is how
   // the background learns a frame's card fields were removed (or corrected),
@@ -144,15 +172,18 @@ function sendSignals(
         signals: [...new Set(signalList)],
         hasCardField,
         ...(destination === undefined ? {} : { destination }),
+        ...(fields === undefined ? {} : { fields }),
+        ...(activity === undefined ? {} : { activity }),
+        ...(scanDurationMs === undefined ? {} : { scanDurationMs }),
       },
       () => {
         if (chrome.runtime.lastError) {
-          document.dispatchEvent(new CustomEvent("cardguard:background-error"));
+          dispatchTestEvent("cardguard:background-error");
         }
       },
     );
   } catch {
-    document.dispatchEvent(new CustomEvent("cardguard:background-error"));
+    dispatchTestEvent("cardguard:background-error");
   }
 }
 
@@ -162,11 +193,7 @@ function handleHookReport(event: Event): void {
     return;
   }
 
-  document.dispatchEvent(
-    new CustomEvent("cardguard:outgoing-hint", {
-      detail: report,
-    }),
-  );
+  dispatchTestEvent("cardguard:outgoing-hint", report);
 
   if (
     report.destinationOrigin === location.origin ||
@@ -175,14 +202,21 @@ function handleHookReport(event: Event): void {
     return;
   }
 
+  const activity = {
+    lastActivity: report.lastActivity,
+    elapsedMs: report.elapsedMs,
+    channel: report.channel,
+  };
   if (report.typedMatch) {
-    sendSignals(["typed-card-egress"], "network", false, report.destinationOrigin);
+    sendSignals(["typed-card-egress"], "network", false, report.destinationOrigin, undefined, activity);
   } else if (report.cardLike || report.scriptAssignedMatch) {
     sendSignals(
       ["cross-origin-card-payload"],
       "network",
       false,
       report.destinationOrigin,
+      undefined,
+      activity,
     );
   }
 }
@@ -227,12 +261,24 @@ observeCardFields((snapshot) => {
   latestSnapshot = snapshot;
   latestAssessment = workerAssessment ?? snapshot.assessment;
   inlineBadge?.update(latestAssessment);
-  document.dispatchEvent(
-    new CustomEvent("cardguard:scan", {
-      detail: snapshot,
-    }),
+  dispatchTestEvent("cardguard:scan", snapshot);
+  sendSignals(
+    snapshot.signals,
+    "dom",
+    snapshot.hasCardField,
+    undefined,
+    snapshot.fields.map((field) => ({
+      frame: field.frame,
+      iframeOrigin: field.iframeOrigin,
+      hidden: field.hidden,
+      zeroSize: field.zeroSize,
+      offscreen: field.offscreen,
+      overlaid: field.overlaid,
+      signals: field.signals,
+    })),
+    undefined,
+    snapshot.scanDurationMs,
   );
-  sendSignals(snapshot.signals, "dom", snapshot.hasCardField);
 });
 
 document.addEventListener("focusin", (event) => {
@@ -266,7 +312,21 @@ chrome.runtime.onMessage.addListener((message) => {
   }
   if (isRecord(message) && message.type === "CARDGUARD_RECHECK") {
     if (latestSnapshot) {
-      sendSignals(latestSnapshot.signals, "dom", latestSnapshot.hasCardField);
+      sendSignals(
+        latestSnapshot.signals,
+        "dom",
+        latestSnapshot.hasCardField,
+        undefined,
+        latestSnapshot.fields.map((field) => ({
+          frame: field.frame,
+          iframeOrigin: field.iframeOrigin,
+          hidden: field.hidden,
+          zeroSize: field.zeroSize,
+          offscreen: field.offscreen,
+          overlaid: field.overlaid,
+          signals: field.signals,
+        })),
+      );
     }
     return;
   }
@@ -292,11 +352,7 @@ chrome.runtime.onMessage.addListener((message) => {
       };
       latestAssessment = workerAssessment;
       inlineBadge?.update(latestAssessment);
-      document.dispatchEvent(
-        new CustomEvent("cardguard:score-update", {
-          detail: latestAssessment satisfies SignalScore,
-        }),
-      );
+      dispatchTestEvent("cardguard:score-update", latestAssessment satisfies SignalScore);
     }
   }
 });

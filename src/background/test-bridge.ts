@@ -6,11 +6,35 @@ export interface CardGuardTestEntry {
   channel: string;
   destination: string | null;
   redactedPan: string | null;
+  lastActivity?: "blur" | "submit" | "pagehide" | null;
+  elapsedMs?: number | null;
   ts: number;
 }
 
 const LOG_KEY = "cardguard-test-logs";
 const MAX_LOG_ENTRIES = 500;
+const FIELDS_KEY_PREFIX = "cardguard-test-fields:";
+
+/**
+ * Persists the latest per-frame field snapshot for e2e assertions. Only
+ * metadata (frame, signals, geometry flags) — never values. Test-only.
+ */
+export function emitTestFields(
+  tabId: number,
+  frameId: number,
+  fields: readonly unknown[],
+  scanDurationMs?: number,
+): void {
+  if (!__CARDGUARD_TEST__) {
+    return;
+  }
+  void chrome.storage.session
+    .set({
+      [`${FIELDS_KEY_PREFIX}${tabId}:${frameId}`]: fields,
+      [`${FIELDS_KEY_PREFIX}${tabId}:${frameId}:scanMs`]: scanDurationMs ?? null,
+    })
+    .catch(() => undefined);
+}
 
 async function append(entry: CardGuardTestEntry): Promise<void> {
   const stored = await chrome.storage.session.get(LOG_KEY);
