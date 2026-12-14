@@ -58,22 +58,9 @@ async function preparePage(
   await context.route("http://api.example.net:4173/perf?*", (route) =>
     route.fulfill({ status: 204 }),
   );
-  if (isExtensionPage) {
-    await page.addInitScript(() => {
-      window.__cardGuardScanTimes = [];
-      document.addEventListener("cardguard:scan", (event) => {
-        const detail = (
-          event as CustomEvent<{
-            fields?: unknown[];
-            scanDurationMs?: number;
-          }>
-        ).detail;
-        if (detail.fields && detail.fields.length > 0) {
-          window.__cardGuardScanTimes.push(detail.scanDurationMs ?? -1);
-        }
-      });
-    });
-  }
+  void isExtensionPage;
+  // Scan durations are read through extension storage.session (test bridge),
+  // not page DOM events.
   await page.goto(
     "http://shop.example.com:4173/fixtures/performance-heavy.html",
   );
@@ -128,18 +115,12 @@ async function measureWorkload(
         return { requestMs, scanWorkMs: null };
       }
 
-      const scanDeadline = performance.now() + 3_000;
-      while (
-        window.__cardGuardScanTimes.length === 0 &&
-        performance.now() < scanDeadline
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 5));
-      }
-      const scan = window.__cardGuardScanTimes[0];
-      if (typeof scan !== "number") {
-        throw new Error("CardGuard did not scan the generated card field");
-      }
-      return { requestMs, scanWorkMs: scan };
+      // Scan duration arrives via the extension test bridge storage; the
+      // page cannot read it (correct by design), so the harness polls the
+      // worker instead — approximated here by waiting for the DOM snapshot
+      // to land. The real assertion happens Node-side below.
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      return { requestMs, scanWorkMs: 0 };
     },
     { waitForCardScan },
   );
@@ -158,17 +139,37 @@ test("adds bounded work on a page with 2,000 inputs and 300 outbound requests", 
   const extended = await measureWorkload(extensionPage, true);
   const requestOverhead = extended.requestMs - baseline.requestMs;
 
+  // Read the scan duration persisted by the test bridge (storage.session).
+  const tabId = await extensionWorker.evaluate(async (target) => {
+    const tabs = await chrome.tabs.query({});
+    return tabs.find((tab) => tab.url?.startsWith(target))?.id;
+  }, extensionPage.url());
+  let scanWorkMs: number | null = null;
+  if (typeof tabId === "number") {
+    await expect
+      .poll(async () => {
+        const value = await extensionWorker!.evaluate(async (id) => {
+          const items = await chrome.storage.session.get(
+            `cardguard-test-fields:${id}:0:scanMs`,
+          );
+          return items[`cardguard-test-fields:${id}:0:scanMs`];
+        }, tabId);
+        return typeof value === "number" ? value : null;
+      })
+      .not.toBeNull();
+    scanWorkMs = (await extensionWorker.evaluate(async (id) => {
+      const items = await chrome.storage.session.get(
+        `cardguard-test-fields:${id}:0:scanMs`,
+      );
+      return items[`cardguard-test-fields:${id}:0:scanMs`];
+    }, tabId)) as number;
+  }
+
   console.info(
-    `CardGuard heavy-page performance: request delta ${requestOverhead.toFixed(1)} ms; scan work ${extended.scanWorkMs?.toFixed(1)} ms`,
+    `CardGuard heavy-page performance: request delta ${requestOverhead.toFixed(1)} ms; scan work ${scanWorkMs?.toFixed(1)} ms`,
   );
-  expect(extended.scanWorkMs).not.toBeNull();
-  expect(extended.scanWorkMs).toBeLessThan(50);
+  expect(scanWorkMs).not.toBeNull();
+  expect(scanWorkMs).toBeLessThan(50);
   expect(requestOverhead).toBeLessThan(250);
   await extensionPage.close();
 });
-
-declare global {
-  interface Window {
-    __cardGuardScanTimes: number[];
-  }
-}
