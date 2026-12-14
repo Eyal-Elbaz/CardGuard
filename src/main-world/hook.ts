@@ -1,4 +1,5 @@
-import { extractCandidates, looksLikeCardNumber } from "../core";
+import { extractCandidates } from "../core/candidates";
+import { looksLikeCardNumber } from "../core/cards";
 import { isCardFieldElement } from "../shared/card-input";
 import { MAX_INSPECTED_BYTES, readBoundedText, readFullTextBounded } from "./bounded-read";
 
