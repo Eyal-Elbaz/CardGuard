@@ -36,14 +36,44 @@ interface PlaywrightReport {
   stats?: { duration?: number };
 }
 
-function collectTests(suite: PlaywrightSuite | undefined, out: PlaywrightCase[]): void {
+interface PlaywrightSpec {
+  title: string;
+  ok?: boolean;
+  tests?: PlaywrightCase["tests"];
+}
+
+function collectSpecs(
+  suite: PlaywrightSuite & { specs?: PlaywrightSpec[] } | undefined,
+  out: PlaywrightCase[],
+): void {
   if (!suite) {
     return;
   }
   for (const inner of suite.suites ?? []) {
-    collectTests(inner, out);
+    collectSpecs(inner, out);
   }
-  for (const single of suite.tests ?? []) {
+  // Playwright JSON reporter emits `specs` (each with tests[]/results[]).
+  for (const spec of suite.specs ?? []) {
+    out.push({
+      title: spec.title,
+      status: spec.ok === false ? "unexpected" : "expected",
+      tests: (spec.tests ?? []).map((entry) => {
+        const raw = entry as { results?: { status: string; annotations?: { type: string; description?: string }[] }[] };
+        const firstResult = raw.results?.[0];
+        return {
+          results: [
+            {
+              status: firstResult?.status ?? (spec.ok === false ? "failed" : "passed"),
+              duration: 0,
+              annotations: firstResult?.annotations ?? [],
+            },
+          ],
+        };
+      }),
+    });
+  }
+  // Legacy `tests` arrays (older Playwright shapes).
+  for (const single of (suite as { tests?: PlaywrightCase[] }).tests ?? []) {
     out.push(single);
   }
 }
@@ -91,7 +121,7 @@ const reportPath = resolve(process.cwd(), "reports/pw.json");
 const raw = JSON.parse(await readFile(reportPath, "utf8")) as PlaywrightReport;
 const all: PlaywrightCase[] = [];
 for (const suite of raw.suites ?? []) {
-  collectTests(suite, all);
+  collectSpecs(suite, all);
 }
 
 const tprCases = all.filter((entry) => classify(entry.title).category === "TPR");
@@ -135,8 +165,8 @@ for (const entry of all) {
 }
 
 const knownGaps = all
-  .filter((entry) => entry.status === "fixme" || entry.status === "skipped")
-  .map((entry) => ({ title: entry.title, status: entry.status }));
+  .filter((entry) => entry.tests?.some((t) => t.results?.some((r) => r.status === "skipped" || r.status === "fixme")))
+  .map((entry) => ({ title: entry.title, status: "fixme" }));
 
 const results = {
   disclaimer:
