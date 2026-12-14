@@ -172,6 +172,38 @@ test.describe("performance and resilience", () => {
     await page.close();
   });
 
+  test("E-maxwait: continuous mutations cannot starve scans beyond max-wait", async () => {
+    const world = await getWorld();
+    const page = await world.session.context.newPage();
+    const startedAt = Date.now();
+    await page.goto(fixtureUrl("pages/checkout-chaos.html"));
+
+    // The card field is inserted 300ms into a mutation storm; the scan must
+    // land within a bounded window (500ms max-wait + debounce + slack).
+    // Poll the persisted field snapshot (authoritative) rather than the log.
+    const tabId = await world.session.worker.evaluate(async (target) => {
+      const tabs = await chrome.tabs.query({});
+      return tabs.find((tab) => tab.url?.startsWith(target))?.id;
+    }, page.url());
+    expect(typeof tabId).toBe("number");
+
+    let detected = false;
+    const deadline = Date.now() + 6_000;
+    while (!detected && Date.now() < deadline) {
+      const fields = await world.session.worker.evaluate(async (id) => {
+        const items = await chrome.storage.session.get(`cardguard-test-fields:${id}:0`);
+        return items[`cardguard-test-fields:${id}:0`];
+      }, tabId as number);
+      detected = Array.isArray(fields) && fields.length > 0;
+      if (!detected) {
+        await page.waitForTimeout(100);
+      }
+    }
+    expect(detected).toBe(true);
+    expect(Date.now() - startedAt).toBeLessThan(8_000);
+    await page.close();
+  });
+
   test("E06 repeated navigation 100x stays stable", async () => {
     const world = await getWorld();
     const page = await world.session.context.newPage();

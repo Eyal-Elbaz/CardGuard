@@ -600,6 +600,9 @@ function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   };
 }
 
+/** Hard cap on debounce delay: continuous mutations must not starve scans. */
+export const SCAN_MAX_WAIT_MS = 500;
+
 export function observeCardFields(
   onSnapshot: (snapshot: CardFieldSnapshot) => void,
   debounceMs = 80,
@@ -609,6 +612,7 @@ export function observeCardFields(
   let roots: SearchRoot[] = [];
   let rootsDirty = true;
   let timeout: number | undefined;
+  let firstScheduledAt: number | null = null;
   let stopped = false;
 
   const scan = (): void => {
@@ -645,10 +649,19 @@ export function observeCardFields(
   };
 
   function scheduleScan(): void {
+    const now = performance.now();
+    if (firstScheduledAt === null) {
+      firstScheduledAt = now;
+    }
     if (timeout !== undefined) {
       clearTimeout(timeout);
     }
-    timeout = window.setTimeout(scan, debounceMs);
+    const elapsed = now - firstScheduledAt;
+    const delay = elapsed >= SCAN_MAX_WAIT_MS ? 0 : debounceMs;
+    timeout = window.setTimeout(() => {
+      firstScheduledAt = null;
+      scan();
+    }, delay);
   }
 
   function scheduleScanOnMutations(
