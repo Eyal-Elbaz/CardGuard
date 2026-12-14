@@ -211,6 +211,20 @@ test("skips oversized binary uploads instead of inspecting them", async () => {
   await page.close();
 });
 
+test("tracks typed digits from shadow-DOM card fields (composedPath)", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "shadow-exfil");
+  const cardNumber = makeLuhnNumber("4", 16);
+
+  const shadowField = page.locator("#card");
+  await shadowField.fill(cardNumber);
+  await shadowField.blur();
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expectTypedEgress(page, "fetch", "blur", cardNumber);
+  await page.close();
+});
+
 test("reports typed card matches sent by a new Image pixel", async () => {
   const page = await context.newPage();
   await openFixture(page, "image");

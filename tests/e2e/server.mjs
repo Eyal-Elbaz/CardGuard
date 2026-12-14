@@ -13,6 +13,7 @@ const fixtures = new Map([
   ["/fixtures/dynamic-iframe.html", "dynamic-iframe.html"],
   ["/fixtures/performance-heavy.html", "performance-heavy.html"],
   ["/fixtures/skimmer-sim/fetch.html", "skimmer-sim/fetch.html"],
+  ["/fixtures/skimmer-sim/shadow-exfil.html", "skimmer-sim/shadow-exfil.html"],
   ["/fixtures/skimmer-sim/beacon.html", "skimmer-sim/beacon.html"],
   ["/fixtures/skimmer-sim/xhr.html", "skimmer-sim/xhr.html"],
   ["/fixtures/skimmer-sim/image.html", "skimmer-sim/image.html"],
