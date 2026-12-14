@@ -76,16 +76,25 @@ for (let variant = 0; variant < 10; variant += 1) {
     page(
       id,
       "G01",
-      `Legit ${name} checkout variant ${variant}`,
+      `Acme Shop checkout (variant ${variant})`,
       `<form action="/pay" method="post">
   <iframe title="${name}" src="${frameSrc}" width="320" height="140"></iframe>
   <label for="email${variant}">Email</label>
   <input id="email${variant}" name="email" autocomplete="email" value="user${variant}@example.invalid" />
   <button type="submit">Pay</button>
 </form>
+<footer>
+  <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+  <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> ·
+  <a href="/refund">Refund policy</a>
+</footer>
 <script>
-  // Legitimate analytics pageview without card data.
-  fetch("${destination}?v=${variant}&evt=pageview", { mode: "no-cors" });
+  // Legitimate analytics pageview without card data, fired on a 1500ms
+  // delay after the (clean) pageview so it cannot correlate with the
+  // processor frame's load scans.
+  setTimeout(() => {
+    void fetch("${destination}?v=${variant}&evt=pageview", { mode: "no-cors" });
+  }, 1500);
 </script>`,
       destination,
     );

@@ -47,11 +47,17 @@ export function createInlineBadge(
   assessment: SignalScore,
 ): InlineBadgeController {
   const host = document.createElement("cardguard-inline-badge");
-  host.hidden = true;
   const shadow = host.attachShadow({ mode: "closed" });
   let currentAssessment = assessment;
   let anchor: HTMLInputElement | null = null;
   let isExpanded = false;
+
+  // `hidden` cannot be used because the :host rule sets display: block;
+  // visibility is controlled explicitly on the style.
+  const setHostVisible = (visible: boolean): void => {
+    host.style.display = visible ? "block" : "none";
+  };
+  setHostVisible(false);
 
   const render = (): void => {
     shadow.replaceChildren();
@@ -63,7 +69,9 @@ export function createInlineBadge(
         display: block;
         font: 13.5px/1.45 system-ui, -apple-system, sans-serif;
         max-width: 300px;
-        pointer-events: auto;
+        /* The host overlay must never block page interaction; only the
+           visible card itself receives pointer events. */
+        pointer-events: none;
         position: fixed;
         z-index: 2147483647;
       }
@@ -74,6 +82,7 @@ export function createInlineBadge(
         border-radius: 8px;
         box-shadow: 0 6px 20px #0f172a26;
         padding: 10px 12px;
+        pointer-events: auto;
       }
       .level {
         align-items: center;
@@ -153,7 +162,7 @@ export function createInlineBadge(
 
   const position = (): void => {
     if (!anchor?.isConnected) {
-      host.hidden = true;
+      setHostVisible(false);
       return;
     }
     const rect = anchor.getBoundingClientRect();
@@ -174,7 +183,7 @@ export function createInlineBadge(
   return {
     showNear(input) {
       anchor = input;
-      host.hidden = false;
+      setHostVisible(true);
       position();
     },
     update(nextAssessment) {
@@ -183,7 +192,7 @@ export function createInlineBadge(
       position();
     },
     hide() {
-      host.hidden = true;
+      setHostVisible(false);
       anchor = null;
     },
     containsEvent(event) {
