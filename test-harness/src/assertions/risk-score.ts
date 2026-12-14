@@ -65,7 +65,12 @@ function matches(entry: TestLogEntry, match: Partial<ExpectedAlert>): boolean {
   if (match.channel !== undefined && entry.channel !== match.channel) {
     return false;
   }
-  if (match.destination !== undefined && entry.destination !== match.destination) {
+  // Network entries carry the request origin; webRequest entries the full
+  // URL — prefix matching covers both.
+  if (
+    match.destination !== undefined &&
+    !(entry.destination ?? "").startsWith(match.destination)
+  ) {
     return false;
   }
   return entry.severity !== "ok";

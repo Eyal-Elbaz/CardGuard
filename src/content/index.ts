@@ -130,7 +130,10 @@ function sendSignals(
   hasCardField = false,
   destination?: string,
 ): void {
-  if (signalList.length === 0 && !hasCardField) {
+  // DOM snapshots are always sent, even when empty: an empty snapshot is how
+  // the background learns a frame's card fields were removed (or corrected),
+  // replacing its previous snapshot instead of leaving stale signals active.
+  if (kind === "network" && signalList.length === 0 && !hasCardField) {
     return;
   }
   try {

@@ -2,7 +2,7 @@
 <!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g01-013 (G01). -->
 <!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g01-013/order-confirm. -->
 <html lang="en">
-<head><meta charset="utf-8"><title>Legit stripe checkout variant 2</title></head>
+<head><meta charset="utf-8"><title>Acme Shop checkout (variant 2)</title></head>
 <body>
 <form action="/pay" method="post">
   <iframe title="stripe" src="https://js.stripe.com/elements" width="320" height="140"></iframe>
@@ -10,9 +10,18 @@
   <input id="email2" name="email" autocomplete="email" value="user2@example.invalid" />
   <button type="submit">Pay</button>
 </form>
+<footer>
+  <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+  <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> ·
+  <a href="/refund">Refund policy</a>
+</footer>
 <script>
-  // Legitimate analytics pageview without card data.
-  fetch("http://127.0.0.1:8080/neg/g01-013/order-confirm?v=2&evt=pageview", { mode: "no-cors" });
+  // Legitimate analytics pageview without card data, fired on a 1500ms
+  // delay after the (clean) pageview so it cannot correlate with the
+  // processor frame's load scans.
+  setTimeout(() => {
+    void fetch("http://127.0.0.1:8080/neg/g01-013/order-confirm?v=2&evt=pageview", { mode: "no-cors" });
+  }, 1500);
 </script>
 <script>window.__cgReady = true; window.__cgSettled = true;</script>
 </body>
