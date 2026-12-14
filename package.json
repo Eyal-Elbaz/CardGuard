@@ -9,10 +9,15 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ml:corpus": "node ml/data/generators/corpus.ts",
+    "ml:train": "node ml/train/train.ts",
+    "ml:eval": "node ml/train/evaluate.ts",
+    "ml:adversarial": "node ml/adversarial/perturb.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@kanaries/ml": "^1.2.0",
     "@playwright/test": "^1.65.2",
     "@types/chrome": "^0.3.10",
     "@types/node": "^22.10.5",

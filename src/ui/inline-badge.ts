@@ -29,6 +29,8 @@ const reasonLabels: Record<Signal, string> = {
   "denylisted-domain": "This domain is on your denylist.",
   "dns-anomaly":
     "This domain resolves to an unusual (private/local) address; it may be spoofed.",
+  "ml-risk":
+    "On-device ML analysis of this checkout session flagged elevated risk.",
   "missing-support-links": "No contact, refund, or terms link was found.",
   "urgency-text": "The page uses urgent or countdown-style wording.",
 };

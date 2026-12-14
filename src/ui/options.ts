@@ -86,6 +86,7 @@ function renderSettings(): void {
   element<HTMLInputElement>("blocklists").checked = settings.blocklistsEnabled;
   element<HTMLInputElement>("heuristics").checked = settings.heuristicsEnabled;
   element<HTMLInputElement>("dns-check").checked = settings.dnsCheckEnabled;
+  element<HTMLInputElement>("ml-scoring").checked = settings.mlScoringEnabled;
   element<HTMLInputElement>("sensitivity").value = String(settings.sensitivity);
   renderSensitivity();
   renderDomainList("allowlist");
@@ -132,6 +133,7 @@ function bindCheckbox(
     | "blocklistsEnabled"
     | "heuristicsEnabled"
     | "dnsCheckEnabled"
+    | "mlScoringEnabled"
   >,
 ): void {
   element<HTMLInputElement>(id).addEventListener("change", (event) => {
@@ -190,6 +192,7 @@ bindCheckbox("lookalike", "lookalikeEnabled");
 bindCheckbox("blocklists", "blocklistsEnabled");
 bindCheckbox("heuristics", "heuristicsEnabled");
 bindCheckbox("dns-check", "dnsCheckEnabled");
+bindCheckbox("ml-scoring", "mlScoringEnabled");
 
 element<HTMLInputElement>("sensitivity").addEventListener(
   "input",

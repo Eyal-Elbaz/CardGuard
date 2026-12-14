@@ -39,6 +39,7 @@ const signals = new Set<string>([
   "safe-browsing-match",
   "denylisted-domain",
   "dns-anomaly",
+  "ml-risk",
   "missing-support-links",
   "urgency-text",
 ]);

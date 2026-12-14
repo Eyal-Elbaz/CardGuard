@@ -141,6 +141,9 @@ export function visibleSignals(
     if (!settings.dnsCheckEnabled && signal === "dns-anomaly") {
       return false;
     }
+    if (!settings.mlScoringEnabled && signal === "ml-risk") {
+      return false;
+    }
     if (
       signal === "denylisted-domain" &&
       (!domain || !settings.denylist.includes(domain))

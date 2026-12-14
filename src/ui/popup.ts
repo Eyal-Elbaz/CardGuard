@@ -27,6 +27,7 @@ const signalNames = new Set<Signal>([
   "safe-browsing-match",
   "denylisted-domain",
   "dns-anomaly",
+  "ml-risk",
   "missing-support-links",
   "urgency-text",
 ]);
@@ -47,6 +48,7 @@ const signalDescriptions: Record<Signal, string> = {
   "safe-browsing-match": "Google Web Risk hash-prefix match",
   "denylisted-domain": "Domain is on your denylist",
   "dns-anomaly": "Domain resolves to an unusual (possibly spoofed) address",
+  "ml-risk": "On-device ML flagged elevated session risk",
   "missing-support-links": "No contact, refund, or terms link found",
   "urgency-text": "Urgent or countdown-style wording found",
 };
