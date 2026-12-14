@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_INSPECTED_BYTES,
+  MAX_TYPED_SCAN_BYTES,
   readBoundedText,
+  readFullTextBounded,
 } from "../src/main-world/bounded-read";
+import { extractCandidatesHeadTail } from "../src/core/candidates";
 
 function streamOf(chunks: Uint8Array[]): ReadableStream<Uint8Array> {
   return new ReadableStream<Uint8Array>({
@@ -68,5 +71,41 @@ describe("readBoundedText", () => {
       100,
     );
     expect(text.includes("AB")).toBe(true);
+  });
+});
+
+describe("readFullTextBounded (typed-digit full-body search)", () => {
+  it("reads the whole body when under the typed cap", async () => {
+    const payload = `pad:${"x".repeat(50_000)}4111 1111 1111 1111:tail`;
+    const text = await readFullTextBounded(textStream(payload));
+    expect(text).toContain("4111 1111 1111 1111");
+  });
+
+  it("stops at the documented typed cap", async () => {
+    const text = await readFullTextBounded(textStream("y".repeat(200_000)), 1024);
+    expect(new TextEncoder().encode(text).byteLength).toBeLessThanOrEqual(1024);
+    expect(MAX_TYPED_SCAN_BYTES).toBe(8 * 1024 * 1024);
+  });
+});
+
+describe("extractCandidatesHeadTail", () => {
+  it("finds a PAN at the head of an oversized body", () => {
+    const body = `4111111111111111${"x".repeat(100_000)}`;
+    expect(extractCandidatesHeadTail(body, 32_768, 32_768)).toContain(
+      "4111111111111111",
+    );
+  });
+
+  it("finds a PAN at the tail of an oversized body", () => {
+    const body = `${"x".repeat(100_000)}4111-1111-1111-1111`;
+    expect(extractCandidatesHeadTail(body, 32_768, 32_768)).toContain(
+      "4111111111111111",
+    );
+  });
+
+  it("falls back to the full scan for small bodies", () => {
+    expect(extractCandidatesHeadTail("4111111111111111", 10, 10)).toEqual([
+      "4111111111111111",
+    ]);
   });
 });
