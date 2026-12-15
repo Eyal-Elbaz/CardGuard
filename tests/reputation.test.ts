@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_SETTINGS, getPageReputationSignals } from "../src/core";
+import { DEFAULT_SETTINGS, getPageReputationSignals, isKnownDomain, isPopularDomain } from "../src/core";
 import {
   collectReputationSignals,
   DOMAIN_AGE_CACHE_TTL_MS,
@@ -376,6 +376,26 @@ describe("local page reputation", () => {
       hasUrgencyText: false,
     });
     expect(signals).not.toContain("brand-domain-mismatch");
+  });
+
+  it("does not trust multi-tenant/shared platform hosts by registrable domain", () => {
+    // Shared platforms host arbitrary tenant/subdomain content; they must
+    // not inherit checkout/domain trust across all subdomains.
+    for (const host of [
+      "google.com",
+      "canva.com",
+      "notion.so",
+      "dropbox.com",
+      "github.com",
+      "live.com",
+      "office.com",
+    ]) {
+      expect(isKnownDomain(host), `known:${host}`).toBe(false);
+      expect(isPopularDomain(host), `popular:${host}`).toBe(false);
+    }
+    // A normal first-party retailer remains trusted/popular.
+    expect(isPopularDomain("amazon.com")).toBe(true);
+    expect(isKnownDomain("amazon.com")).toBe(true);
   });
 
   it("suppresses support/urgency heuristics on bundled popular domains", () => {
