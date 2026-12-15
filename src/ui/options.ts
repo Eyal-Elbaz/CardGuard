@@ -85,7 +85,6 @@ function renderSettings(): void {
   element<HTMLInputElement>("lookalike").checked = settings.lookalikeEnabled;
   element<HTMLInputElement>("blocklists").checked = settings.blocklistsEnabled;
   element<HTMLInputElement>("heuristics").checked = settings.heuristicsEnabled;
-  element<HTMLInputElement>("dns-check").checked = settings.dnsCheckEnabled;
   element<HTMLInputElement>("sensitivity").value = String(settings.sensitivity);
   renderSensitivity();
   renderDomainList("allowlist");
@@ -131,7 +130,6 @@ function bindCheckbox(
     | "lookalikeEnabled"
     | "blocklistsEnabled"
     | "heuristicsEnabled"
-    | "dnsCheckEnabled"
   >,
 ): void {
   element<HTMLInputElement>(id).addEventListener("change", (event) => {
@@ -141,47 +139,7 @@ function bindCheckbox(
       element<HTMLInputElement>("api-key").disabled =
         !settings.safeBrowsingEnabled;
     }
-    if (key === "dnsCheckEnabled") {
-      void updateDnsPermission(checked);
-    }
   });
-}
-
-async function updateDnsPermission(checked: boolean): Promise<void> {
-  const api = (globalThis as { chrome?: { dns?: unknown } }).chrome;
-  if (api?.dns === undefined) {
-    element("dns-status").textContent =
-      "DNS checks are unavailable in this browser.";
-    settings.dnsCheckEnabled = false;
-    element<HTMLInputElement>("dns-check").checked = false;
-    return;
-  }
-  try {
-    if (checked) {
-      // @types/chrome does not yet declare the "dns" permission.
-      const permission = "dns" as chrome.runtime.ManifestPermission;
-      const granted = await chrome.permissions.request({
-        permissions: [permission],
-      });
-      if (!granted) {
-        settings.dnsCheckEnabled = false;
-        element<HTMLInputElement>("dns-check").checked = false;
-        element("dns-status").textContent =
-          "DNS permission denied; check stays off.";
-        return;
-      }
-      element("dns-status").textContent = "DNS spoof check enabled.";
-      return;
-    }
-    await chrome.permissions.remove({
-      permissions: ["dns" as chrome.runtime.ManifestPermission],
-    });
-    element("dns-status").textContent = "";
-  } catch {
-    settings.dnsCheckEnabled = false;
-    element<HTMLInputElement>("dns-check").checked = false;
-    element("dns-status").textContent = "Unable to update DNS permission.";
-  }
 }
 
 bindCheckbox("rdap", "rdapEnabled");
@@ -189,7 +147,6 @@ bindCheckbox("safe-browsing", "safeBrowsingEnabled");
 bindCheckbox("lookalike", "lookalikeEnabled");
 bindCheckbox("blocklists", "blocklistsEnabled");
 bindCheckbox("heuristics", "heuristicsEnabled");
-bindCheckbox("dns-check", "dnsCheckEnabled");
 
 element<HTMLInputElement>("sensitivity").addEventListener(
   "input",

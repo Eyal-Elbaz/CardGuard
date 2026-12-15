@@ -15,7 +15,6 @@ export type Signal =
   | "blocklisted-domain"
   | "safe-browsing-match"
   | "denylisted-domain"
-  | "dns-anomaly"
   | "missing-support-links"
   | "urgency-text";
 
@@ -35,7 +34,6 @@ export const SIGNAL_SCORE_CONFIG = {
     "blocklisted-domain": "high",
     "safe-browsing-match": "high",
     "denylisted-domain": "high",
-    "dns-anomaly": "medium",
     "hidden-card-field": "high",
     "overlaid-card-field": "high",
     "lookalike-domain": "high",
@@ -56,7 +54,6 @@ export const SIGNAL_SCORE_CONFIG = {
     "blocklisted-domain": 5,
     "safe-browsing-match": 5,
     "denylisted-domain": 5,
-    "dns-anomaly": 4,
     "hidden-card-field": 4,
     "overlaid-card-field": 3,
     "lookalike-domain": 4,
