@@ -36,12 +36,12 @@ interface HookReport {
   typedMatch: boolean;
   cardLike: boolean;
   scriptAssignedMatch: boolean;
-  lastActivity: "blur" | "submit" | "pagehide" | null;
+  lastActivity: "blur" | "submit" | "click" | "pagehide" | null;
   elapsedMs: number | null;
 }
 
 const hookChannels = new Set(["fetch", "xhr", "beacon", "websocket", "image"]);
-const hookActivities = new Set(["blur", "submit", "pagehide"]);
+const hookActivities = new Set(["blur", "submit", "click", "pagehide"]);
 const signals = new Set<string>([
   "top-level-card-field",
   "untrusted-iframe-origin",
@@ -193,6 +193,9 @@ function sendSignals(
   }
 }
 
+/** Trusted submit/click → first-party fetch/XHR window. */
+const FIRST_PARTY_ACTIVATION_MS = 2_000;
+
 function handleHookReport(event: Event): void {
   const report = validateHookReport((event as CustomEvent<unknown>).detail);
   if (!report) {
@@ -205,20 +208,51 @@ function handleHookReport(event: Event): void {
     return;
   }
 
-  // Same registrable domain (e.g. api.shop.example from shop.example) is
-  // first-party-ish: still evidence, but weighted lower than cross-origin —
-  // compromised first-party endpoints exist, so it is not exempt. Typed
-  // matches keep the high-confidence typed-card-egress signal either way.
-  const sameDomain =
-    registrableDomain(new URL(report.destinationOrigin).hostname) !== null &&
-    registrableDomain(new URL(report.destinationOrigin).hostname) ===
-      registrableDomain(location.hostname);
-  if (sameDomain && !report.typedMatch) {
-    const activity = {
-      lastActivity: report.lastActivity,
-      elapsedMs: report.elapsedMs,
-      channel: report.channel,
-    };
+  const activity = {
+    lastActivity: report.lastActivity,
+    elapsedMs: report.elapsedMs,
+    channel: report.channel,
+  };
+
+  let destinationHost: string;
+  try {
+    destinationHost = new URL(report.destinationOrigin).hostname;
+  } catch {
+    return;
+  }
+  const destinationRegistrable = registrableDomain(destinationHost);
+  const pageRegistrable = registrableDomain(location.hostname);
+  const sameOrigin = report.destinationOrigin === location.origin;
+  const sameRegistrable =
+    destinationRegistrable !== null &&
+    pageRegistrable !== null &&
+    destinationRegistrable === pageRegistrable;
+  const firstPartyDestination = sameOrigin || sameRegistrable;
+
+  const isFirstPartyChannel = report.channel === "fetch" || report.channel === "xhr";
+  const isSubmitOrClick =
+    report.lastActivity === "submit" || report.lastActivity === "click";
+  const withinActivationWindow =
+    report.elapsedMs !== null && report.elapsedMs <= FIRST_PARTY_ACTIVATION_MS;
+
+  // Legit first-party checkout: typed digits posted by fetch/XHR to the
+  // page's own origin (or an api subdomain) within 2s of a trusted submit or
+  // click. No warning. Skimmer channels (beacon/image/websocket), blur-triggered
+  // sends, and stale/delayed sends stay high even on a first-party host.
+  const firstPartyCheckout =
+    report.typedMatch &&
+    firstPartyDestination &&
+    isFirstPartyChannel &&
+    isSubmitOrClick &&
+    withinActivationWindow;
+
+  if (firstPartyCheckout) {
+    return;
+  }
+
+  // Same-registrable generic (non-typed) payloads are first-party-ish: lower
+  // weight, not exempt — compromised first-party endpoints exist.
+  if (firstPartyDestination && !report.typedMatch) {
     if (report.cardLike || report.scriptAssignedMatch) {
       sendSignals(
         ["same-domain-card-payload"],
@@ -232,11 +266,6 @@ function handleHookReport(event: Event): void {
     return;
   }
 
-  const activity = {
-    lastActivity: report.lastActivity,
-    elapsedMs: report.elapsedMs,
-    channel: report.channel,
-  };
   if (report.typedMatch) {
     sendSignals(["typed-card-egress"], "network", false, report.destinationOrigin, undefined, activity);
   } else if (report.cardLike || report.scriptAssignedMatch) {

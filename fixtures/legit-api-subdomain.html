@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Legit api-subdomain checkout</title></head>
+  <body>
+    <form id="pay" action="/pay" method="post">
+      <label for="card">Card number</label>
+      <input id="card" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <button type="submit">Pay</button>
+    </form>
+    <footer>
+      <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+    </footer>
+    <script>
+      // Legit SPA checkout: POST to the first-party api subdomain from the
+      // submit handler. Same registrable domain; must NOT warn.
+      document.getElementById("pay").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = document.getElementById("card").value;
+        const apiOrigin = `${location.protocol}//api.${location.hostname}${location.port ? `:${location.port}` : ""}`;
+        void fetch(`${apiOrigin}/collect`, {
+          method: "POST",
+          mode: "no-cors",
+          body: value,
+        });
+      });
+      window.__cgReady = true;
+    </script>
+  </body>
+</html>

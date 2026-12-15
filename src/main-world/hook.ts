@@ -4,7 +4,7 @@ import { isCardFieldElement } from "../shared/card-input";
 import { MAX_INSPECTED_BYTES, readBoundedText, readFullTextBounded } from "./bounded-read";
 
 type Channel = "fetch" | "xhr" | "beacon" | "websocket" | "image";
-type Activity = "blur" | "submit" | "pagehide" | null;
+type Activity = "blur" | "submit" | "click" | "pagehide" | null;
 
 /**
  * Per-second inspection budget (sliding window over trailing samples).
@@ -647,6 +647,29 @@ function installTypedInputTracking(): void {
           rememberTypedInput(input);
         }
         recordActivity("submit");
+      }
+    },
+    true,
+  );
+
+  // Trusted clicks on buttons/inputs record a "click" activity so the
+  // content script can distinguish a first-party checkout activation
+  // (click Pay → fetch) from a blur-triggered skimmer beacon.
+  addListener(
+    document,
+    "click",
+    (event) => {
+      if (!event.isTrusted) {
+        return;
+      }
+      const path = event.composedPath();
+      const target = path[0];
+      if (
+        target instanceof HTMLButtonElement ||
+        target instanceof HTMLInputElement ||
+        (target instanceof Element && target.closest("button, input[type=submit], input[type=button], [role=button]"))
+      ) {
+        recordActivity("click");
       }
     },
     true,
