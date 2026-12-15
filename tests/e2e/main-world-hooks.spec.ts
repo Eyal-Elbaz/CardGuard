@@ -191,7 +191,7 @@ test("reports typed card matches sent by XHR", async () => {
   await page.locator("#card").fill(cardNumber);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expectTypedEgress(page, "xhr", "blur", cardNumber);
+  await expectTypedEgress(page, "xhr", "click", cardNumber);
   await page.close();
 });
 
@@ -221,7 +221,7 @@ test("tracks typed digits from shadow-DOM card fields (composedPath)", async () 
   await shadowField.blur();
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await expectTypedEgress(page, "fetch", "blur", cardNumber);
+  await expectTypedEgress(page, "fetch", "click", cardNumber);
   await page.close();
 });
 
@@ -299,6 +299,27 @@ test("allows a legitimate processor-origin post without a page warning", async (
   expect(
     logs.some((entry) => entry.ruleId === "typed-card-egress"),
   ).toBe(false);
+  await page.close();
+});
+
+test("dead handshake: ping/ready oracles get no hook response", async () => {
+  const page = await context.newPage();
+  await page.goto("http://shop.example.test:4173/fixtures/plain-top-level.html");
+  await page.waitForTimeout(500);
+
+  const readySeen = await page.evaluate(() => new Promise<boolean>((resolve) => {
+    let hit = false;
+    document.addEventListener("cardguard-hook-ready", () => {
+      hit = true;
+    });
+    // The removed oracle: old hooks re-announced the secret report name on
+    // ping. Dispatching ping must produce no hook-generated ready. (We do
+    // NOT dispatch ready ourselves — that would be a self-echo.)
+    document.dispatchEvent(new CustomEvent("cardguard-hook-ping"));
+    setTimeout(() => resolve(hit), 400);
+  }));
+
+  expect(readySeen).toBe(false);
   await page.close();
 });
 

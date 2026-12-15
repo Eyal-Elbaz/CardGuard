@@ -289,22 +289,30 @@ let workerAssessment: SignalScore | null = null;
 let inlineBadge: InlineBadgeController | null = null;
 let latestSnapshot: CardFieldSnapshot | null = null;
 
-// Handshake: ping the MAIN-world hook so it re-announces readiness even if
-// it loaded before this listener attached.
-document.dispatchEvent(new CustomEvent("cardguard-hook-ping"));
-
-let boundReportEvent: string | null = null;
-document.addEventListener("cardguard-hook-ready", (event) => {
-  const eventName = (event as CustomEvent<unknown>).detail;
-  if (
-    typeof eventName === "string" &&
-    /^cardguard-report-[a-f0-9]{32}$/.test(eventName) &&
-    eventName !== boundReportEvent
-  ) {
-    boundReportEvent = eventName;
-    document.addEventListener(eventName, handleHookReport);
+// The isolated content script owns the report event name: generate it, bind
+// the report listener once, and deliver the name to the MAIN-world hook via a
+// single init event. The hook buffers early reports until init arrives. The
+// old ping/re-announce oracle is removed: a page dispatching ping/ready gets
+// no secret name and no response.
+function createReportEventName(): string {
+  const bytes = new Uint8Array(16);
+  try {
+    window.crypto.getRandomValues(bytes);
+  } catch {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256);
+    }
   }
-});
+  return `cardguard-report-${Array.from(bytes, (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")}`;
+}
+
+const reportEventName = createReportEventName();
+document.addEventListener(reportEventName, handleHookReport);
+document.dispatchEvent(
+  new CustomEvent("cardguard-hook-init", { detail: reportEventName }),
+);
 
 // Best-effort notice that this frame is going away so the background can drop
 // its DOM snapshot; a same-document unload inside an iframe does not produce a
