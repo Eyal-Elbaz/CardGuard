@@ -307,6 +307,19 @@ test("drops DOM signals after the card fields are removed", async () => {
   await page.close();
 });
 
+test("detects card fields on an RTL Hebrew checkout", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "rtl-checkout.html");
+
+  await expect
+    .poll(async () => (await latestScan(page))?.fields.length)
+    .toBe(3);
+  const scan = await latestScan(page);
+  expect(scan?.fields.every((field) => field.frame === "top-level")).toBe(true);
+  expect(scan?.signals).toContain("top-level-card-field");
+  await page.close();
+});
+
 test("does not flag a below-the-fold card form as off-screen", async () => {
   const page = await context.newPage();
   await openFixture(page, "below-fold-checkout.html");

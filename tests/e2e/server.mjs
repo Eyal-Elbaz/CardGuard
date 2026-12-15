@@ -12,6 +12,7 @@ const fixtures = new Map([
   ["/fixtures/below-fold-checkout.html", "below-fold-checkout.html"],
   ["/fixtures/legit-same-origin.html", "legit-same-origin.html"],
   ["/fixtures/legit-api-subdomain.html", "legit-api-subdomain.html"],
+  ["/fixtures/rtl-checkout.html", "rtl-checkout.html"],
   ["/fixtures/dynamic-iframe.html", "dynamic-iframe.html"],
   ["/fixtures/performance-heavy.html", "performance-heavy.html"],
   ["/fixtures/skimmer-sim/fetch.html", "skimmer-sim/fetch.html"],
