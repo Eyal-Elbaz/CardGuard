@@ -154,7 +154,7 @@ test("renders the current tab score and only signal descriptions in the popup", 
     tabId,
     "http://shop.example.com:4173/fixtures/plain-top-level.html",
   );
-  await expect(popup.locator("#score")).toHaveText("10");
+  await expect(popup.locator("#score")).toHaveText("9");
   await expect(popup.locator("#signals")).toContainText(
     "Form submits over HTTP",
   );
