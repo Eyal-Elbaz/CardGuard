@@ -1,7 +1,7 @@
-import { extractCandidates } from "../core/candidates";
+import { extractCandidates, extractRawDigitRuns } from "../core/candidates";
 import { looksLikeCardNumber } from "../core/cards";
 import { isCardFieldElement } from "../shared/card-input";
-import { MAX_INSPECTED_BYTES, readBoundedText, readFullTextBounded } from "./bounded-read";
+import { readFullTextBounded } from "./bounded-read";
 
 type Channel = "fetch" | "xhr" | "beacon" | "websocket" | "image";
 type Activity = "blur" | "submit" | "click" | "pagehide" | null;
@@ -37,6 +37,8 @@ function accountInspectedBytes(text: string, now: number): void {
 /** Head+tail windows for the generic scan of oversized text bodies. */
 const HEAD_TAIL_HEAD_BYTES = 32_768;
 const HEAD_TAIL_TAIL_BYTES = 32_768;
+/** Bodies at or below this size are always fully decoded, outside the budget. */
+const SMALL_BODY_BYTES = 4_096;
 
 /** Content types whose payloads never carry card-like text worth decoding. */
 const binaryTopLevelType = /^(?:image|audio|video|font)\//i;
@@ -262,11 +264,37 @@ function mergeVerdicts(a: CandidateVerdict, b: CandidateVerdict): CandidateVerdi
 }
 
 /**
- * Inspects textual payloads. Tracked typed digits are ALWAYS searched across
- * the full body (plain, spaced, and dashed forms) regardless of size — the
- * 8 MiB full-body reader bounds memory, not visibility. The generic
- * card-like scan is budget-gated per second and uses head+tail windows for
- * oversized bodies (a truncated mid-body run cannot fabricate a match).
+ * Cheap whole-body scan of raw digit runs (no base64/hex/URL decoders).
+ * Exact membership against tracked typed/script-assigned digits plus Luhn
+ * card-like detection. Runs on every body regardless of the decoder budget,
+ * so a PAN padded into the middle of a large text body is still found.
+ */
+function scanPlainDigitRuns(value: string): CandidateVerdict {
+  let typedMatch = false;
+  let scriptAssignedMatch = false;
+  let cardLike = false;
+  for (const digits of extractRawDigitRuns(value)) {
+    if (typedDigits.has(digits)) {
+      typedMatch = true;
+    }
+    if (scriptAssignedDigits.has(digits)) {
+      scriptAssignedMatch = true;
+    }
+    if (looksLikeCardNumber(digits)) {
+      cardLike = true;
+    }
+  }
+  return { typedMatch, scriptAssignedMatch, cardLike };
+}
+
+/**
+ * Inspects textual payloads.
+ *
+ * 1. Plain digit-run scan over the WHOLE body (cheap, no decoders): exact
+ *    tracked-digit presence and raw card-like runs, including mid-body.
+ * 2. Expensive decoders (URL/base64/hex): bodies <= 4 KiB always, outside the
+ *    per-second budget; larger bodies only on head+tail windows and only
+ *    while budget remains.
  */
 function inspectText(
   value: string,
@@ -278,22 +306,27 @@ function inspectText(
   }
   try {
     const now = nativeNow();
-    let verdict: CandidateVerdict = { typedMatch: false, scriptAssignedMatch: false, cardLike: false };
+    let verdict = scanPlainDigitRuns(value);
 
-    // 1) Typed/script-assigned digits: full-body search, always.
-    if (typedDigits.size > 0 || scriptAssignedDigits.size > 0) {
-      verdict = mergeVerdicts(verdict, verdictFromCandidates(extractCandidates(value)));
-    }
-
-    // 2) Generic card-like scan: per-second budget; head+tail when oversized.
+    const byteLength = new TextEncoder().encode(value).byteLength;
+    const isSmall = byteLength <= SMALL_BODY_BYTES;
     const remaining = budgetRemainingBytes(now);
-    if (remaining > 0) {
-      const isOversized = value.length > HEAD_TAIL_HEAD_BYTES + HEAD_TAIL_TAIL_BYTES;
-      const inspected = isOversized
-        ? `${value.slice(0, HEAD_TAIL_HEAD_BYTES)}${value.slice(value.length - HEAD_TAIL_TAIL_BYTES)}`
-        : value.slice(0, Math.min(value.length, MAX_INSPECTED_BYTES));
-      accountInspectedBytes(inspected, now);
-      verdict = mergeVerdicts(verdict, verdictFromCandidates(extractCandidates(inspected)));
+
+    if (isSmall || remaining > 0) {
+      const isOversized =
+        !isSmall && value.length > HEAD_TAIL_HEAD_BYTES + HEAD_TAIL_TAIL_BYTES;
+      const decodedWindow = isSmall
+        ? value
+        : isOversized
+          ? `${value.slice(0, HEAD_TAIL_HEAD_BYTES)}${value.slice(value.length - HEAD_TAIL_TAIL_BYTES)}`
+          : value.slice(0, HEAD_TAIL_HEAD_BYTES);
+      if (!isSmall) {
+        accountInspectedBytes(decodedWindow, now);
+      }
+      verdict = mergeVerdicts(
+        verdict,
+        verdictFromCandidates(extractCandidates(decodedWindow)),
+      );
     }
 
     reportVerdict(verdict, destinationOrigin, channel);
@@ -303,10 +336,10 @@ function inspectText(
 }
 
 /**
- * Reads a copy of the request body. The typed-digit search reads the full
- * body (bounded at 8 MiB); the generic scan uses the bounded reader plus
- * head+tail candidates. The original request is never consumed, modified,
- * cancelled, or delayed beyond reading a clone.
+ * Reads a copy of the request body (bounded at 8 MiB) and hands it to
+ * inspectText, which performs the cheap whole-body plain scan plus
+ * budget-gated head/tail decoding. The original request is never consumed,
+ * modified, cancelled, or delayed beyond reading a clone.
  */
 function inspectRequestBody(
   request: Request,
@@ -322,41 +355,12 @@ function inspectRequestBody(
     }
     void (async () => {
       try {
-        const bodyStream = (request.clone().body ?? request.body);
+        const bodyStream = request.clone().body ?? request.body;
         if (!bodyStream) {
           return;
         }
-        const [fullText, prefixText] = await Promise.all([
-          readFullTextBounded(bodyStream),
-          readBoundedText(request.clone().body ?? bodyStream),
-        ]);
-        let verdict: CandidateVerdict = {
-          typedMatch: false,
-          scriptAssignedMatch: false,
-          cardLike: false,
-        };
-        if (typedDigits.size > 0 || scriptAssignedDigits.size > 0) {
-          verdict = mergeVerdicts(
-            verdict,
-            verdictFromCandidates(extractCandidates(fullText)),
-          );
-        }
-        const now = nativeNow();
-        if (budgetRemainingBytes(now) > 0) {
-          accountInspectedBytes(prefixText, now);
-          verdict = mergeVerdicts(
-            verdict,
-            verdictFromCandidates(extractCandidates(prefixText)),
-          );
-          if (fullText.length > prefixText.length) {
-            const tail = fullText.slice(fullText.length - HEAD_TAIL_TAIL_BYTES);
-            verdict = mergeVerdicts(
-              verdict,
-              verdictFromCandidates(extractCandidates(tail)),
-            );
-          }
-        }
-        reportVerdict(verdict, destinationOrigin, channel);
+        const fullText = await readFullTextBounded(bodyStream);
+        inspectText(fullText, destinationOrigin, channel);
       } catch {
         return;
       }

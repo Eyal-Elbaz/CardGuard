@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractCandidates } from "../src/core/candidates";
+import { extractCandidates, extractRawDigitRuns } from "../src/core/candidates";
 import { makeLuhnNumber } from "./helpers";
 
 function hexEncode(value: string): string {
@@ -51,5 +51,26 @@ describe("extractCandidates", () => {
 
   it("ignores malformed encodings without throwing", () => {
     expect(extractCandidates("%zz and not valid base64 =")).toEqual([]);
+  });
+});
+
+describe("extractRawDigitRuns (cheap whole-body scan)", () => {
+  it("finds a raw PAN padded into the middle of a large body", () => {
+    const number = makeLuhnNumber("4", 16);
+    const padding = "z".repeat(50_000);
+    const body = `${padding}${number}${padding}`;
+    expect(extractRawDigitRuns(body)).toContain(number);
+  });
+
+  it("normalizes spaced and dashed runs", () => {
+    const number = makeLuhnNumber("4", 16);
+    const spaced = `${number.slice(0, 4)} ${number.slice(4, 8)}-${number.slice(8, 12)} ${number.slice(12)}`;
+    expect(extractRawDigitRuns(`x ${spaced} y`)).toContain(number);
+  });
+
+  it("does not decode base64/hex (raw runs only)", () => {
+    const number = makeLuhnNumber("4", 16);
+    const encoded = Buffer.from(number).toString("base64");
+    expect(extractRawDigitRuns(`token=${encoded}`)).toEqual([]);
   });
 });
