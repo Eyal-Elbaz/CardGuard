@@ -1,4 +1,18 @@
 const cardLikeRun = /(?<!\d)(?<!\d[ -])(?:\d[ -]?){12,18}\d(?![ -]*\d)/g;
+
+/**
+ * Cheap extraction of raw digit runs (13-19 digits, optional spaces/dashes)
+ * WITHOUT base64/hex/URL decoding. Used for whole-body typed-digit and
+ * card-like scanning where running the full decoder pipeline is too costly.
+ * Returns normalized (separator-stripped) candidate strings.
+ */
+export function extractRawDigitRuns(value: string): string[] {
+  const runs = new Set<string>();
+  for (const match of value.matchAll(cardLikeRun)) {
+    runs.add(match[0].replace(/[ -]/g, ""));
+  }
+  return [...runs];
+}
 const base64Token = /[A-Za-z0-9+/_-]{16,}={0,2}/g;
 const hexToken = /\b(?:[0-9a-f]{2}){13,}\b/gi;
 const base64Alphabet =

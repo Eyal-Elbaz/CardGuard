@@ -1,4 +1,4 @@
-export { extractCandidates, extractCandidatesHeadTail } from "./candidates";
+export { extractCandidates, extractCandidatesHeadTail, extractRawDigitRuns } from "./candidates";
 export {
   hasStrongCardMetadata,
   hasWeakCardMetadata,

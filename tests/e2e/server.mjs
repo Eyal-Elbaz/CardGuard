@@ -21,6 +21,7 @@ const fixtures = new Map([
   ["/fixtures/skimmer-sim/xhr.html", "skimmer-sim/xhr.html"],
   ["/fixtures/skimmer-sim/image.html", "skimmer-sim/image.html"],
   ["/fixtures/skimmer-sim/large-upload.html", "skimmer-sim/large-upload.html"],
+  ["/fixtures/skimmer-sim/large-text.html", "skimmer-sim/large-text.html"],
   [
     "/fixtures/skimmer-sim/script-assignment.html",
     "skimmer-sim/script-assignment.html",

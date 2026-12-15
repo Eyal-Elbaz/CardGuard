@@ -225,6 +225,28 @@ test("tracks typed digits from shadow-DOM card fields (composedPath)", async () 
   await page.close();
 });
 
+test("finds a typed PAN padded into the middle of a large text body", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "large-text");
+  const cardNumber = makeLuhnNumber("4", 16);
+  await page.locator("#card").fill(cardNumber);
+  await page.getByRole("button", { name: "Upload" }).click();
+
+  await expect
+    .poll(async () => (await latestReport())?.channel)
+    .toBe("fetch");
+  const report = await latestReport();
+  expect(report).toMatchObject({
+    destinationOrigin: "http://evil.other.test:8080",
+    channel: "fetch",
+    typedMatch: true,
+    cardLike: true,
+    lastActivity: "click",
+  });
+  expect(JSON.stringify(report)).not.toContain(cardNumber);
+  await page.close();
+});
+
 test("reports typed card matches sent by a new Image pixel", async () => {
   const page = await context.newPage();
   await openFixture(page, "image");
