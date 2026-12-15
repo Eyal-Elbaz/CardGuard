@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Legit same-origin checkout</title></head>
+  <body>
+    <form id="pay" action="/pay" method="post">
+      <label for="card">Card number</label>
+      <input id="card" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <button type="submit">Pay</button>
+    </form>
+    <footer>
+      <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+    </footer>
+    <script>
+      // Legit first-party checkout: POST the PAN to the site's own endpoint
+      // from the submit handler. Must NOT warn.
+      document.getElementById("pay").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = document.getElementById("card").value;
+        void fetch("/collect", {
+          method: "POST",
+          mode: "no-cors",
+          body: value,
+        });
+      });
+      window.__cgReady = true;
+    </script>
+  </body>
+</html>

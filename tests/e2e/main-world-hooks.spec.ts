@@ -301,3 +301,65 @@ test("allows a legitimate processor-origin post without a page warning", async (
   ).toBe(false);
   await page.close();
 });
+
+test("legit same-origin fetch checkout after submit is not flagged", async () => {
+  const page = await context.newPage();
+  await page.goto("http://shop.example.test:4173/fixtures/legit-same-origin.html");
+  await page.waitForFunction("window.__cgReady === true");
+  const cardNumber = makeLuhnNumber("4", 16);
+  await page.locator("#card").fill(cardNumber);
+  await page.getByRole("button", { name: "Pay" }).click();
+  await page.waitForTimeout(1_500);
+
+  const logs = await readLogs();
+  const egress = logs.filter(
+    (entry) =>
+      entry.ruleId === "typed-card-egress" ||
+      entry.ruleId === "cross-origin-card-payload" ||
+      entry.ruleId === "same-domain-card-payload",
+  );
+  expect(egress).toEqual([]);
+  await page.close();
+});
+
+test("legit api-subdomain fetch checkout after submit is not flagged", async () => {
+  const page = await context.newPage();
+  await page.goto("http://shop.example.test:4173/fixtures/legit-api-subdomain.html");
+  await page.waitForFunction("window.__cgReady === true");
+  const cardNumber = makeLuhnNumber("4", 16);
+  await page.locator("#card").fill(cardNumber);
+  await page.getByRole("button", { name: "Pay" }).click();
+  await page.waitForTimeout(1_500);
+
+  const logs = await readLogs();
+  const egress = logs.filter(
+    (entry) =>
+      entry.ruleId === "typed-card-egress" ||
+      entry.ruleId === "cross-origin-card-payload" ||
+      entry.ruleId === "same-domain-card-payload",
+  );
+  expect(egress).toEqual([]);
+  await page.close();
+});
+
+test("skimmer beacon to its own origin on blur stays high", async () => {
+  const page = await context.newPage();
+  await openFixture(page, "beacon-blur");
+  const cardNumber = makeLuhnNumber("4", 16);
+  await page.locator("#card").fill(cardNumber);
+  await page.locator("#card").evaluate((el) => (el as HTMLInputElement).blur());
+
+  await expect
+    .poll(async () => (await latestReport())?.channel)
+    .toBe("beacon");
+  const report = await latestReport();
+  expect(report).toMatchObject({
+    destinationOrigin: "http://evil.other.test:8080",
+    channel: "beacon",
+    typedMatch: true,
+    cardLike: true,
+    lastActivity: "blur",
+  });
+  expect(JSON.stringify(report)).not.toContain(cardNumber);
+  await page.close();
+});

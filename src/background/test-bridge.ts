@@ -6,7 +6,7 @@ export interface CardGuardTestEntry {
   channel: string;
   destination: string | null;
   redactedPan: string | null;
-  lastActivity?: "blur" | "submit" | "pagehide" | null;
+  lastActivity?: "blur" | "submit" | "click" | "pagehide" | null;
   elapsedMs?: number | null;
   ts: number;
 }

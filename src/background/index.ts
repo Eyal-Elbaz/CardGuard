@@ -68,7 +68,7 @@ interface ContentSignalMessage {
 }
 
 function isActivity(value: unknown): value is {
-  lastActivity: "blur" | "submit" | "pagehide" | null;
+  lastActivity: "blur" | "submit" | "click" | "pagehide" | null;
   elapsedMs: number | null;
   channel: string;
 } {
@@ -76,7 +76,7 @@ function isActivity(value: unknown): value is {
     return false;
   }
   const activity = value as Record<string, unknown>;
-  const activities = ["blur", "submit", "pagehide"];
+  const activities = ["blur", "submit", "click", "pagehide"];
   return (
     (activity.lastActivity === null ||
       (typeof activity.lastActivity === "string" && activities.includes(activity.lastActivity))) &&
@@ -621,17 +621,22 @@ function handleWebRequest(
     return undefined;
   }
 
-  // Same registrable domain = first-party-ish (lower weight, not exempt);
-  // exact-origin generic payloads were previously ignored entirely.
+  // The webRequest backstop has no channel/activity/timing context, so it
+  // cannot distinguish a legit first-party checkout (fetch/XHR within 2s of
+  // submit/click) from a skimmer. Same-registrable-domain payloads are owned
+  // by the MAIN-world hook path, which has that context and applies the
+  // first-party exemption / lower-weight signal. The coarse backstop only
+  // covers cross-origin exfiltration the hooks may have missed (e.g. workers).
   const initiatorDomain = getRegistrableDomain(details.initiator);
   const destinationDomain = getRegistrableDomain(details.url);
   const sameDomain =
     initiatorDomain !== null &&
     destinationDomain !== null &&
     initiatorDomain === destinationDomain;
-  const signal: Signal = sameDomain
-    ? "same-domain-card-payload"
-    : "cross-origin-card-payload";
+  if (sameDomain) {
+    return undefined;
+  }
+  const signal: Signal = "cross-origin-card-payload";
 
   const pageDomain = getRegistrableDomain(details.initiator);
   void getSettings()
