@@ -1,7 +1,6 @@
 {
   "description": "Registrable domains of very popular sites. CardGuard suppresses low-confidence page heuristics (missing support links, urgency wording) on these domains: their app-style checkouts legitimately omit footers and run promotions. Suppression never applies to high-confidence signals. Curated manually; keep to genuinely popular properties.",
   "domains": [
-    "google.com",
     "youtube.com",
     "facebook.com",
     "instagram.com",
@@ -23,7 +22,6 @@
     "openai.com",
     "anthropic.com",
     "claude.ai",
-    "github.com",
     "gitlab.com",
     "stackoverflow.com",
     "ebay.com",
@@ -62,10 +60,7 @@
     "amd.com",
     "zoom.us",
     "slack.com",
-    "dropbox.com",
-    "notion.so",
     "figma.com",
-    "canva.com",
     "adobe.com",
     "salesforce.com",
     "hubspot.com",
