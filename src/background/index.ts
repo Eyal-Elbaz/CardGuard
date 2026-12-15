@@ -1,6 +1,5 @@
 import {
   extractCandidates,
-  isKnownDomain,
   isKnownProcessorOrigin,
   looksLikeCardNumber,
   normalizeSettings,
@@ -27,7 +26,6 @@ import {
   type SafeBrowsingCache,
 } from "./reputation";
 import { emitTestFields, emitTestLog, type CardGuardTestEntry } from "./test-bridge";
-import { checkDnsSanity } from "./dns-check";
 
 function toTestEntries(
   score: SignalScore,
@@ -128,7 +126,6 @@ const signalValues: readonly Signal[] = [
   "blocklisted-domain",
   "safe-browsing-match",
   "denylisted-domain",
-  "dns-anomaly",
   "missing-support-links",
   "urgency-text",
 ];
@@ -560,29 +557,6 @@ async function updateFromContent(
   }
 
   if (domain && hasCardField) {
-    // Optional DNS sanity for trusted domains: a hosts-file hijack mapping a
-    // known service to a private address would defeat domain-based trust.
-    if (settings.dnsCheckEnabled && isKnownDomain(domain)) {
-      const sanity = await checkDnsSanity(domain);
-      if (sanity === "anomaly") {
-        emitTestLog([
-          {
-            ruleId: "dns-anomaly",
-            severity: "warn",
-            channel: "dns",
-            destination: null,
-            redactedPan: null,
-            ts: Date.now(),
-          },
-        ]);
-        await queueTabOperation(tabId, async () => {
-          const state = await readTabState(tabId);
-          const next = applyNetworkObservation(state, ["dns-anomaly"]);
-          await writeTabState(tabId, next, settings, pageUrl);
-        });
-      }
-    }
-
     const reputation = await collectReputationSignals(domain, settings, {
       ageCache: domainAgeCache,
       safeBrowsingCache,

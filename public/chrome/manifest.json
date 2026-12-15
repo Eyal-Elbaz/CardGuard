@@ -22,7 +22,6 @@
     "open_in_tab": true
   },
   "permissions": ["storage", "webRequest", "webNavigation"],
-  "optional_permissions": ["dns"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": {
     "service_worker": "background.js",
