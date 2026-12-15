@@ -85,6 +85,47 @@ function brandLabels(brand: Brand): string[] {
   return brand.domains.map((domain) => domainLabel(domain).toLowerCase());
 }
 
+/**
+ * ASCII confusable pairs that survive NFKC + homoglyph normalization:
+ * visually similar digit/letter substitutions a typosquatter uses.
+ */
+const asciiConfusables = new Set([
+  "1l", "1i", "li", "0o", "0q", "oq", "5s", "2z", "8b", "9g", "uv",
+]);
+
+function isConfusablePair(a: string, b: string): boolean {
+  return asciiConfusables.has(`${a}${b}`) || asciiConfusables.has(`${b}${a}`);
+}
+
+/** Adjacent-character transposition (classic typosquat), e.g. paypla/paypal. */
+function isAdjacentTransposition(a: string, b: string): boolean {
+  if (a.length !== b.length || a.length < 4) {
+    return false;
+  }
+  let differences = 0;
+  let first = -1;
+  for (let index = 0; index < a.length; index += 1) {
+    if (a[index] !== b[index]) {
+      differences += 1;
+      if (first === -1) {
+        first = index;
+      }
+    }
+  }
+  return (
+    differences === 2 &&
+    first !== -1 &&
+    a[first] === b[first + 1] &&
+    a[first + 1] === b[first]
+  );
+}
+
+/**
+ * Distance-1 lookalike only when the single edit is a visually-confusable
+ * substitution (homoglyph/digit swap) — or an adjacent transposition.
+ * Arbitrary ASCII typos (apply vs apple: y/e) are NOT flagged, which keeps
+ * coincidentally-similar labels out of the warning set.
+ */
 function isLookalikeDomain(domain: string): boolean {
   const label = domainLabel(domain).toLowerCase();
   const unicodeLabel = toUnicode(label);
@@ -97,14 +138,38 @@ function isLookalikeDomain(domain: string): boolean {
   }
 
   return brandList.some((brand) =>
-    brandLabels(brand).some((brandLabel) => {
+    brandLabels(brand).some((brandLabelRaw) => {
+      const brandLabel = asciiSkeleton(brandLabelRaw);
       // Short labels (visa, ebay, hp) are too ambiguous for edit-distance
       // lookalike matching — "viva.com" must not warn because of "visa".
       if (brandLabel.length < 5) {
         return false;
       }
-      const distance = editDistance(skeleton, asciiSkeleton(brandLabel));
-      return distance <= 1;
+      if (skeleton === brandLabel) {
+        // Homoglyph-normalized exact match (e.g. Cyrillic р/а).
+        return true;
+      }
+      if (isAdjacentTransposition(skeleton, brandLabel)) {
+        return true;
+      }
+      const distance = editDistance(skeleton, brandLabel);
+      if (distance !== 1) {
+        return false;
+      }
+      // Equal length + one differing position = a substitution.
+      if (skeleton.length === brandLabel.length) {
+        for (let index = 0; index < skeleton.length; index += 1) {
+          if (skeleton[index] !== brandLabel[index]) {
+            return isConfusablePair(
+              skeleton[index] ?? "",
+              brandLabel[index] ?? "",
+            );
+          }
+        }
+      }
+      // Pure insertion/deletion distance-1 is neither a confusable
+      // substitution nor a transposition: do not flag.
+      return false;
     }),
   );
 }
