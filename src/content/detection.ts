@@ -1,6 +1,7 @@
 import {
   isKnownProcessorOrigin,
   isKnownDomain,
+  isPopularDomain,
   assessOverlay,
   getPageReputationSignals,
   registrableDomain,
@@ -423,7 +424,7 @@ function getPageSignals(trustedDomain: boolean): Signal[] {
 
 export function getPageReputationSignalsForCurrentDocument(): Signal[] {
   return getPageSignals(
-    isKnownDomain(registrableDomain(location.hostname) ?? ""),
+    isLowContextDomain(registrableDomain(location.hostname) ?? ""),
   );
 }
 
@@ -444,7 +445,10 @@ function analyzeField(
   const overlaid = updateOverlayState(input, decision.overlaid);
   const signals: Signal[] = [];
 
-  if (topLevel && !formHasProcessorIframe) {
+  // On known/popular service domains the bare "card field in top-level
+  // page" contextual signal has weight 0 (expected first-party checkout);
+  // hidden/overlaid/form signals below still apply.
+  if (topLevel && !formHasProcessorIframe && !trustedDomain) {
     signals.push("top-level-card-field");
   } else if (!topLevel && !isKnownProcessorOrigin(location.origin)) {
     signals.push("untrusted-iframe-origin");
@@ -538,9 +542,13 @@ function isPossibleCardInput(
   );
 }
 
+function isLowContextDomain(domain: string): boolean {
+  return isKnownDomain(domain) || isPopularDomain(domain);
+}
+
 function scanDocument(roots: readonly SearchRoot[]): CardFieldSnapshot {
   const topLevel = window === window.top;
-  const trustedDomain = isKnownDomain(
+  const trustedDomain = isLowContextDomain(
     registrableDomain(location.hostname) ?? "",
   );
   const processorForms = collectProcessorForms(roots);

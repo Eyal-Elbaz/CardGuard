@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LOW_TIER_MIN_SENSITIVITY,
+  SIGNAL_SCORE_CONFIG,
   scoreSignals,
   scoreSignalsForSensitivity,
   thresholdsForSensitivity,
@@ -152,5 +153,11 @@ describe("scoreSignals", () => {
     expect(scoreSignals(["typed-card-egress"])).toEqual(
       scoreSignalsForSensitivity(["typed-card-egress"], 50),
     );
+  });
+
+  it("weights the contextual top-level-card-field signal at 1", () => {
+    expect(SIGNAL_SCORE_CONFIG.weights["top-level-card-field"]).toBe(1);
+    // A lone contextual signal stays below the warn floor at low sensitivity.
+    expect(scoreSignalsForSensitivity(["top-level-card-field"], 0).level).toBe("ok");
   });
 });

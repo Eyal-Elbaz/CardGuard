@@ -345,6 +345,29 @@ describe("local page reputation", () => {
     expect(signals).not.toContain("brand-domain-mismatch");
   });
 
+  it("does not flag apply.com as an apple lookalike (non-confusable substitution)", () => {
+    const signals = getPageReputationSignals("apply.com", {
+      title: "Apply",
+      logoAlts: [],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    });
+    expect(signals).not.toContain("lookalike-domain");
+  });
+
+  it("still flags confusable digit/letter substitutions and transpositions", () => {
+    const base = {
+      title: "PayPal",
+      logoAlts: [],
+      hasSupportLinks: true,
+      hasUrgencyText: false,
+    };
+    // l -> 1 visually confusable.
+    expect(getPageReputationSignals("paypa1.com", base)).toContain("lookalike-domain");
+    // Adjacent transposition of the final a/l.
+    expect(getPageReputationSignals("paypla.com", base)).toContain("lookalike-domain");
+  });
+
   it("does not warn for Visa/Mastercard payment logos on arbitrary merchants", () => {
     const signals = getPageReputationSignals("merchant.example", {
       title: "Acme Shop",

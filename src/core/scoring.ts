@@ -66,7 +66,7 @@ export const SIGNAL_SCORE_CONFIG = {
     "insecure-form-action": 4,
     "cross-origin-form-action": 3,
     "brand-domain-mismatch": 3,
-    "top-level-card-field": 2,
+    "top-level-card-field": 1,
     "domain-age-under-30-days": 3,
     "domain-age-under-90-days": 1,
     "missing-support-links": 1,
