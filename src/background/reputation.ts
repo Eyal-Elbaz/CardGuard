@@ -311,11 +311,7 @@ export async function querySafeBrowsingHashPrefix(
       return true;
     }
   }
-  // Back-compat: also check the scheme-ful https root (some entries).
-  const httpsHash = await digest(
-    new TextEncoder().encode(`https://${domain}/`),
-  );
-  return queryHashPrefix(httpsHash, apiKey, fetcher);
+  return false;
 }
 
 async function getSafeBrowsingMatch(

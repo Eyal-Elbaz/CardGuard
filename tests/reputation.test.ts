@@ -5,6 +5,7 @@ import {
   collectReputationSignals,
   DOMAIN_AGE_CACHE_TTL_MS,
   querySafeBrowsingHashPrefix,
+  webRiskExpressions,
   type DomainAgeCache,
 } from "../src/background/reputation";
 
@@ -219,6 +220,18 @@ describe("reputation lookups", () => {
       }),
     ).resolves.toBe(true);
     expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("builds scheme-less host expressions with parent suffixes and no URL scheme", () => {
+    expect(webRiskExpressions("shop.example.com")).toEqual([
+      "shop.example.com/",
+      "example.com/",
+    ]);
+    expect(webRiskExpressions("example.com")).toEqual(["example.com/"]);
+    for (const expression of webRiskExpressions("shop.example.com")) {
+      expect(expression).not.toMatch(/^https?:\/\//);
+      expect(expression.endsWith("/")).toBe(true);
+    }
   });
 
   it("matches a known SHA-256 vector for the scheme-less expression 'example.com/'", async () => {

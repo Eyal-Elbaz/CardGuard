@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>תשלום — קופה</title>
+  </head>
+  <body>
+    <form action="/pay" method="post">
+      <label for="card">מספר כרטיס אשראי</label>
+      <input id="card" name="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <label for="exp">תוקף</label>
+      <input id="exp" name="exp" autocomplete="cc-exp" />
+      <label for="cvc">קוד אבטחה</label>
+      <input id="cvc" name="cvc" autocomplete="cc-csc" inputmode="numeric" maxlength="4" />
+      <button type="submit">שלם</button>
+    </form>
+    <footer>
+      <a href="/help">עזרה</a> · <a href="/contact">צור קשר</a> ·
+      <a href="/terms">תנאים</a> · <a href="/privacy">פרטיות</a>
+    </footer>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>
