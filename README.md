@@ -93,6 +93,7 @@ CardGuard ships with a local OpenPhish domain list. The scheduled [`.github/work
 | `bun run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
 | `bun run test` | Run Vitest unit tests (pure scoring and reputation logic) |
 | `bun run build` | Build Chrome and Firefox extension bundles into `dist/` |
+| `bun run build:test` | Build the instrumented bundle the E2E suite needs (`CARDGUARD_TEST_BUILD=1`) |
 | `bun run test:e2e` | Run Playwright E2E tests against the built Chrome extension |
 
 Playwright exercises the built extension against local fixtures, including heavy pages and skimmer simulations (first-time setup: `bunx playwright install chromium`). See [the fixture guide](fixtures/README.md) for adding safe test pages.
