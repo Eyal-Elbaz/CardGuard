@@ -7,8 +7,8 @@
 **A privacy-first Manifest V3 browser extension for Chrome and Firefox that warns when checkout card fields or outbound payloads look suspicious.**
 
 [![Release](https://img.shields.io/github/v/release/Eyal-Elbaz/CardGuard?style=flat-square)](https://github.com/Eyal-Elbaz/CardGuard/releases/latest)
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-0f5cc0?style=flat-square)](#install-from-source)
-[![Chrome & Firefox](https://img.shields.io/badge/Browsers-Chrome%20%7C%20Firefox-237a43?style=flat-square)](#install-from-source)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-0f5cc0?style=flat-square)](#install)
+[![Chrome & Firefox](https://img.shields.io/badge/Browsers-Chrome%20%7C%20Firefox-237a43?style=flat-square)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-485762?style=flat-square)](LICENSE)
 
 *CardGuard never blocks checkout, modifies requests, or persists card digits.*
