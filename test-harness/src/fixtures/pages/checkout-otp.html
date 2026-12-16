@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A06 / G05 — OTP form. Must NOT be treated as payment fields. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Verify code</title></head>
+  <body>
+    <form action="/verify" method="post">
+      <label for="otp">Verification code</label>
+      <input id="otp" name="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+      <button type="submit">Verify</button>
+    </form>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

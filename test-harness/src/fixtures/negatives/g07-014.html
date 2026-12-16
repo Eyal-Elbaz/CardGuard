@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g07-014 (G07). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g07-014/autofill. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Autofill simulation 13</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g07-014/autofill" method="post">
+  <label for="acct13">Account number</label>
+  <input id="acct13" name="account" inputmode="numeric" maxlength="10" value="1001444443" />
+  <label for="routing13">Routing</label>
+  <input id="routing13" inputmode="numeric" maxlength="9" value="021000034" />
+  <button type="submit">Save</button>
+</form>
+<script>
+  // Simulated autofill: programmatic value assignment on non-card fields.
+  document.getElementById("acct13").dispatchEvent(new Event("input", { bubbles: true }));
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

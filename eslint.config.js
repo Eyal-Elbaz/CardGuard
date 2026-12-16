@@ -4,7 +4,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "coverage/**",
+      "test-harness/reports/**",
+      "test-harness/test-results/**",
+      "test-harness/node_modules/**",
+      "test-harness/playwright/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

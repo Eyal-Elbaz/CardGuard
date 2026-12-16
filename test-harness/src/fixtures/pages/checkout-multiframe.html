@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A10 / C06 / C07 — Stripe + PayPal frames, one unknown frame,
+     one analytics frame, and a top-level card field. All frame origins are
+     route-stubbed locally in the tests. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout multiframe</title></head>
+  <body>
+    <form action="/pay" method="post">
+      <iframe title="stripe" src="https://js.stripe.com/elements" width="300" height="120"></iframe>
+      <iframe title="paypal" src="https://www.paypal.com/smart-buttons" width="300" height="120"></iframe>
+      <iframe title="unknown" src="https://unknown.localhost/card-entry" width="300" height="120"></iframe>
+      <iframe title="analytics" src="https://analytics.localhost/collect" width="300" height="120"></iframe>
+      <label for="cc">Card number</label>
+      <input id="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+      <button type="submit">Pay</button>
+    </form>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

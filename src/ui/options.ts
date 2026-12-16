@@ -133,7 +133,8 @@ function bindCheckbox(
   >,
 ): void {
   element<HTMLInputElement>(id).addEventListener("change", (event) => {
-    settings[key] = (event.currentTarget as HTMLInputElement).checked;
+    const checked = (event.currentTarget as HTMLInputElement).checked;
+    settings[key] = checked;
     if (key === "safeBrowsingEnabled") {
       element<HTMLInputElement>("api-key").disabled =
         !settings.safeBrowsingEnabled;

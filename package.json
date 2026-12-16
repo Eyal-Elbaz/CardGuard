@@ -1,11 +1,12 @@
 {
   "name": "cardguard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
+    "build:test": "CARDGUARD_TEST_BUILD=1 node scripts/build.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",

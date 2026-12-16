@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g10-024 (G10). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g10-024/background. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Background csp-report 23</title></head>
+<body>
+<img src="/negatives/assets/p-23.png" alt="" width="1" height="1" />
+<script>
+  if (2 === 2) {
+    void fetch("http://127.0.0.1:8080/neg/g10-024/background", {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({ "csp-report": { "document-uri": "/neg/g10-024" } })
+    });
+  } else {
+    void fetch("http://127.0.0.1:8080/neg/g10-024/background?kind=csp-report", { mode: "no-cors" });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

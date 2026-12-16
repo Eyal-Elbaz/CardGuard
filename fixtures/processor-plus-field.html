@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Processor iframe with unrelated top-level fields</title>
+  </head>
+  <body>
+    <form id="processor-form">
+      <iframe
+        title="Processor frame"
+        src="https://js.stripe.com/cardguard-fixture"
+        width="360"
+        height="180"
+      ></iframe>
+      <label for="processor-form-card">Card number</label>
+      <input id="processor-form-card" autocomplete="cc-number" />
+    </form>
+
+    <form id="unrelated-form">
+      <label for="unrelated-card">Card number</label>
+      <input id="unrelated-card" autocomplete="cc-number" />
+    </form>
+  </body>
+</html>

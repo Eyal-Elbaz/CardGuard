@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: C01 — Stripe Elements iframe (origin route-stubbed locally).
+     No top-level card fields; the frame holds them. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout stripe</title></head>
+  <body>
+    <form action="/pay" method="post">
+      <iframe title="stripe" src="https://js.stripe.com/elements" width="360" height="180"></iframe>
+      <label for="email">Email</label>
+      <input id="email" autocomplete="email" />
+      <button type="submit">Pay</button>
+    </form>
+    <footer>
+      <a href="/help">Help</a> · <a href="/contact">Contact</a> ·
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+    </footer>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

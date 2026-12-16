@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g03-002 (G03). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g03-002/errors/rollbar. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Error reporting rollbar 1</title></head>
+<body>
+<script>
+  try { JSON.parse("{oops1"); } catch (error) {
+    void fetch("http://127.0.0.1:8080/neg/g03-002/errors/rollbar", {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ vendor: "rollbar", message: String(error).slice(0, 80) })
+    });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

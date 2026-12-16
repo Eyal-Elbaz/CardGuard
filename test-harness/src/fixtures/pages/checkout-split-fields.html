@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A04 / F04 — card number split across four inputs. Tests may
+     script-assemble the value and exfiltrate it (see skimmers/T19). -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout split fields</title></head>
+  <body>
+    <form action="/pay" method="post" id="pay">
+      <label for="cc1">Card number — part 1</label>
+      <input id="cc1" name="cc1" inputmode="numeric" maxlength="4" autocomplete="cc-number" />
+      <label for="cc2">Card number — part 2</label>
+      <input id="cc2" name="cc2" inputmode="numeric" maxlength="4" autocomplete="cc-number" />
+      <label for="cc3">Card number — part 3</label>
+      <input id="cc3" name="cc3" inputmode="numeric" maxlength="4" autocomplete="cc-number" />
+      <label for="cc4">Card number — part 4</label>
+      <input id="cc4" name="cc4" inputmode="numeric" maxlength="4" autocomplete="cc-number" />
+      <button type="submit">Pay</button>
+    </form>
+    <script>window.__cgReady = true;</script>
+  </body>
+</html>

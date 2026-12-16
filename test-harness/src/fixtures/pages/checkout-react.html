@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Not a real checkout. -->
+<!-- Purpose: A02/A03 — React-like re-render churn rebuilding the payment
+     form repeatedly; fields must be registered after each re-render. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Checkout react-like</title></head>
+  <body>
+    <div id="root"></div>
+    <script>
+      let cycle = 0;
+      function render() {
+        cycle += 1;
+        const root = document.getElementById("root");
+        root.textContent = "";
+        const form = document.createElement("form");
+        const label = document.createElement("label");
+        label.textContent = "Card number";
+        label.htmlFor = `cc-${cycle}`;
+        const input = document.createElement("input");
+        input.id = `cc-${cycle}`;
+        input.autocomplete = "cc-number";
+        input.inputMode = "numeric";
+        input.maxLength = 19;
+        const submit = document.createElement("button");
+        submit.type = "button";
+        submit.textContent = "Pay";
+        form.append(label, input, submit);
+        root.append(form);
+        window.__cgReady = true;
+        if (cycle < 12) {
+          setTimeout(render, 120);
+        }
+      }
+      render();
+    </script>
+  </body>
+</html>

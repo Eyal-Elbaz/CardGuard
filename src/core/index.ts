@@ -1,7 +1,19 @@
-export { extractCandidates } from "./candidates";
-export { isCardFieldMetadata, type CardFieldMetadata } from "./card-field";
+export { extractCandidates, extractCandidatesHeadTail, extractRawDigitRuns } from "./candidates";
+export {
+  hasStrongCardMetadata,
+  hasWeakCardMetadata,
+  isCardFieldMetadata,
+  type CardFieldMetadata,
+} from "./card-field";
 export { luhn, looksLikeCardNumber } from "./cards";
 export { registrableDomain } from "./domains";
+export { isKnownDomain } from "./known-domains";
+export { isPopularDomain } from "./popular-domains";
+export {
+  assessOverlay,
+  type OverlayAssessment,
+  type OverlaySample,
+} from "./overlay";
 export {
   getPageReputationSignals,
   type PageReputationContext,
@@ -13,9 +25,10 @@ export {
   type CardGuardSettings,
 } from "./settings";
 export {
-  scoreSignals,
-  scoreSignalsWithThresholds,
   SIGNAL_SCORE_CONFIG,
+  LOW_TIER_MIN_SENSITIVITY,
+  scoreSignals,
+  scoreSignalsForSensitivity,
   thresholdsForSensitivity,
   type Signal,
   type SignalLevel,

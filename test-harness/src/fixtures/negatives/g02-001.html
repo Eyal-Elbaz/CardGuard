@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g02-001 (G02). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g02-001/analytics/ga4. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>Analytics ga4 0</title></head>
+<body>
+<article><h1>Blog post 0</h1><p>Nothing payment related here.</p></article>
+<script>
+  const payload = { vendor: "ga4", path: "/post/0", session: "s0" };
+  if ("ga4" === "posthog") {
+    void fetch("http://127.0.0.1:8080/neg/g02-001/analytics/ga4", { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+  } else {
+    void fetch("http://127.0.0.1:8080/neg/g02-001/analytics/ga4?vendor=ga4&n=0", { mode: "no-cors" });
+  }
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

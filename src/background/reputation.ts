@@ -14,6 +14,7 @@ interface BlocklistData {
 interface CachedRegistration {
   checkedAt: number;
   registrationDate: string | null;
+  failed?: boolean;
 }
 
 export interface DomainAgeCache {
@@ -46,6 +47,9 @@ export interface ReputationResult {
 }
 
 export const DOMAIN_AGE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** Failed lookups are retried sooner than successful ones. */
+export const RDAP_FAILURE_TTL_MS = 60 * 60 * 1000;
 
 const bundledBlocklists = blocklistData as BlocklistData;
 const inMemoryAgeCache = new Map<string, CachedRegistration>();
@@ -140,12 +144,12 @@ async function getCachedRegistration(
 ): Promise<CachedRegistration | undefined> {
   const cache = dependencies.ageCache ?? defaultAgeCache;
   const cached = await cache.get(domain);
-  if (
-    cached &&
-    dependencies.now() - cached.checkedAt >= 0 &&
-    dependencies.now() - cached.checkedAt < DOMAIN_AGE_CACHE_TTL_MS
-  ) {
-    return cached;
+  if (cached) {
+    const age = dependencies.now() - cached.checkedAt;
+    const ttl = cached.failed ? RDAP_FAILURE_TTL_MS : DOMAIN_AGE_CACHE_TTL_MS;
+    if (age >= 0 && age < ttl) {
+      return cached;
+    }
   }
 
   const existing = inFlightAgeLookups.get(domain);
@@ -158,6 +162,17 @@ async function getCachedRegistration(
       const result = { checkedAt: dependencies.now(), registrationDate };
       await cache.set(domain, result);
       return result;
+    })
+    .catch(async (error: unknown) => {
+      // Transient lookup failures are cached briefly so a flaky RDAP endpoint
+      // does not turn every card-field scan into a new network request.
+      const result = {
+        checkedAt: dependencies.now(),
+        registrationDate: null,
+        failed: true,
+      };
+      await cache.set(domain, result);
+      throw error;
     })
     .finally(() => {
       inFlightAgeLookups.delete(domain);
@@ -207,18 +222,14 @@ async function defaultDigest(input: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(digest);
 }
 
-export async function querySafeBrowsingHashPrefix(
-  domain: string,
+async function queryHashPrefix(
+  fullHash: Uint8Array,
   apiKey: string,
-  dependencies: Pick<ReputationDependencies, "fetcher" | "digest"> = {},
+  fetcher: typeof fetch,
 ): Promise<boolean> {
-  const fetcher = dependencies.fetcher ?? fetch;
-  const digest = dependencies.digest ?? defaultDigest;
-  const canonicalDomainUrl = `https://${domain}/`;
-  const fullHash = await digest(new TextEncoder().encode(canonicalDomainUrl));
   const url = new URL("https://webrisk.googleapis.com/v1/hashes:search");
   url.searchParams.set("hashPrefix", toBase64Url(fullHash.slice(0, 4)));
-  url.searchParams.set("threatTypes", "MALWARE");
+  url.searchParams.append("threatTypes", "MALWARE");
   url.searchParams.append("threatTypes", "SOCIAL_ENGINEERING");
   url.searchParams.append("threatTypes", "UNWANTED_SOFTWARE");
   url.searchParams.set("key", apiKey);
@@ -252,6 +263,55 @@ export async function querySafeBrowsingHashPrefix(
         threat.hash === toBase64(fullHash),
     )
   );
+}
+
+/**
+ * Canonical host expressions for Web Risk lookup: the host itself plus every
+ * parent-host suffix, WITHOUT a scheme (e.g. for
+ * `shop.example.com`: `shop.example.com/`, `example.com/`). Scheme-less
+ * canonicalization matches how Google canonicalizes host expressions, and
+ * parent suffixes catch threats registered at the registrable domain when
+ * only a subdomain is known. Privacy constraint: only hosts are hashed,
+ * never paths or full page URLs; path-scoped threat entries remain out of
+ * reach (documented in README.md and docs/THREAT_MODEL.md).
+ */
+export function webRiskExpressions(host: string): string[] {
+  const labels = host.toLowerCase().split(".").filter(Boolean);
+  const expressions: string[] = [];
+  for (let index = 0; index < labels.length; index += 1) {
+    // Skip bare public-suffix tails single-label like "com".
+    if (labels.length - index < 2) {
+      continue;
+    }
+    expressions.push(`${labels.slice(index).join(".")}/`);
+  }
+  // The registrable domain itself is always included.
+  const registrable = registrableDomain(host);
+  if (registrable && !expressions.includes(`${registrable}/`)) {
+    expressions.push(`${registrable}/`);
+  }
+  return expressions;
+}
+
+/**
+ * Checks every canonical host expression (host + parent suffixes, no
+ * scheme) against Google Web Risk.
+ */
+export async function querySafeBrowsingHashPrefix(
+  domain: string,
+  apiKey: string,
+  dependencies: Pick<ReputationDependencies, "fetcher" | "digest"> = {},
+): Promise<boolean> {
+  const fetcher = dependencies.fetcher ?? fetch;
+  const digest = dependencies.digest ?? defaultDigest;
+
+  for (const expression of webRiskExpressions(domain)) {
+    const fullHash = await digest(new TextEncoder().encode(expression));
+    if (await queryHashPrefix(fullHash, apiKey, fetcher)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 async function getSafeBrowsingMatch(
@@ -288,8 +348,20 @@ async function getSafeBrowsingMatch(
   return lookup;
 }
 
-function containsDomain(domains: readonly string[], domain: string): boolean {
-  return domains.some((entry) => entry.toLowerCase() === domain);
+let bundledBlocklistSet: Set<string> | null = null;
+
+function blocklistDomainSet(lists: BlocklistData): Set<string> {
+  if (lists === bundledBlocklists) {
+    bundledBlocklistSet ??= new Set(
+      [...lists.openphish, ...lists.urlhaus].map((entry) =>
+        entry.toLowerCase(),
+      ),
+    );
+    return bundledBlocklistSet;
+  }
+  return new Set(
+    [...lists.openphish, ...lists.urlhaus].map((entry) => entry.toLowerCase()),
+  );
 }
 
 export async function collectReputationSignals(
@@ -312,12 +384,7 @@ export async function collectReputationSignals(
 
   if (settings.blocklistsEnabled) {
     const lists = dependencies.blocklists ?? bundledBlocklists;
-    if (
-      containsDomain(
-        [...lists.openphish, ...lists.urlhaus],
-        domain.toLowerCase(),
-      )
-    ) {
+    if (blocklistDomainSet(lists).has(domain.toLowerCase())) {
       signals.push("blocklisted-domain");
     }
   }

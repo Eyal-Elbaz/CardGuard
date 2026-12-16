@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- SYNTHETIC TEST FIXTURE — localhost only. Negative case g04-018 (G04). -->
+<!-- Purpose: must NOT trigger a CardGuard alert. Destination: http://127.0.0.1:8080/neg/g04-018/newsletter. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>newsletter form 17</title></head>
+<body>
+<form action="http://127.0.0.1:8080/neg/g04-018/newsletter" method="post">
+  <label for="name17">Name</label>
+  <input id="name17" name="name" />
+  <label for="msg17">Message</label>
+  <textarea id="msg17" name="message">Hello newsletter 17</textarea>
+  <button type="submit">Send</button>
+</form>
+<script>
+  document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    void fetch("http://127.0.0.1:8080/neg/g04-018/newsletter", { method: "POST", mode: "no-cors", body: data });
+  });
+</script>
+<script>window.__cgReady = true; window.__cgSettled = true;</script>
+</body>
+</html>

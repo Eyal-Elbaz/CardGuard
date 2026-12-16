@@ -1,0 +1,26 @@
+{
+  "name": "cardguard-test-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:test": "CARDGUARD_TEST_BUILD=1 node ../scripts/build.mjs",
+    "build:release": "node ../scripts/build.mjs",
+    "unit": "vitest run --coverage",
+    "corpus": "bun src/fixtures/generators/build-corpus.ts",
+    "e2e": "playwright test",
+    "e2e:pr": "playwright test --grep @pr",
+    "e2e:full": "playwright test",
+    "report": "bun src/report/aggregate.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.10.5",
+    "@vitest/coverage-v8": "^2.1.8",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

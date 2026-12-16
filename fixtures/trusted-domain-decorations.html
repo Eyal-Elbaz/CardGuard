@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trusted-domain checkout with decorative UI</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px system-ui;
+      }
+
+      /* Floating dock covering only the lower edge of the field. */
+      #dock {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 28px;
+        background: #222;
+      }
+
+      /* Form placed so the dock overlaps the bottom fifth of the input. */
+      form {
+        margin: calc(100vh - 60px) 0 60px;
+      }
+
+      input {
+        width: 240px;
+        height: 36px;
+      }
+
+      /* Decorative transparent scroll wrapper above content (common SPA
+         pattern) that must not look like a skimmer overlay. */
+      #decor {
+        position: fixed;
+        inset: 0;
+        background: transparent;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <form action="/pay" method="post">
+      <label for="cc">Card number</label>
+      <input id="cc" autocomplete="cc-number" inputmode="numeric" maxlength="19" />
+    </form>
+    <div id="dock">Ask a question…</div>
+    <div id="decor"></div>
+  </body>
+</html>
