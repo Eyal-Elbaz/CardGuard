@@ -6,6 +6,7 @@
 
 **A privacy-first Manifest V3 browser extension for Chrome and Firefox that warns when checkout card fields or outbound payloads look suspicious.**
 
+[![Release](https://img.shields.io/github/v/release/Eyal-Elbaz/CardGuard?style=flat-square)](https://github.com/Eyal-Elbaz/CardGuard/releases/latest)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-0f5cc0?style=flat-square)](#install-from-source)
 [![Chrome & Firefox](https://img.shields.io/badge/Browsers-Chrome%20%7C%20Firefox-237a43?style=flat-square)](#install-from-source)
 [![License: MIT](https://img.shields.io/badge/License-MIT-485762?style=flat-square)](LICENSE)
@@ -52,7 +53,16 @@ CardGuard combines local DOM, frame, network, and optional domain-reputation sig
 
 </details>
 
-## Install from source
+## Install
+
+### Download a release
+
+Grab `cardguard-chrome.zip` or `cardguard-firefox.zip` from the [latest release](https://github.com/Eyal-Elbaz/CardGuard/releases/latest), then unzip it.
+
+- **Chrome:** Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the unzipped `chrome/` folder.
+- **Firefox:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json` inside the unzipped `firefox/` folder. *(Temporary Firefox add-ons are removed when Firefox closes.)*
+
+### Build from source
 
 **Requirements:** [Bun](https://bun.sh/) and a current version of Chrome or Firefox.
 
